@@ -18,6 +18,23 @@ REFLECT = torch.ones(128)
 REFLECT[X_COORDS + [64+i for i in X_COORDS]] = -1
 
 
+def articulation(x):
+    """Second stream. Retain the fingertips and replace intermediate positions with bone vectors.
+
+    The other stream still sees every original coordinate. Mirroring is unchanged.
+    """
+    p=x.reshape(-1,16,2,64)
+    out=p.clone()
+    fingers=p[...,4:44].reshape(-1,16,2,5,4,2)
+    dst=out[...,4:44].reshape_as(fingers)
+    dst[...,1:3,:]=fingers[...,1:3,:]-fingers[...,:2,:]
+    # The two wrists relative to one another and two-frame fingertip displacement.
+    out[...,2:4]=p[...,:2]-p.flip(2)[...,:2]
+    out[...,59:61]=0
+    out[:,1:-1,:,59:61]=(p[:,2:,:,18:20]-p[:,:-2,:,18:20]).clamp(-2,2)
+    return out.reshape_as(x)
+
+
 def mirror(x):
     return torch.cat((x[...,64:],x[...,:64]),dim=-1) * REFLECT.to(x.device)
 
@@ -156,6 +173,7 @@ def export(model, vocab, path, cutoff, margin):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--folder",type=Path,default=ROOT/".local")
+    parser.add_argument("--articulation",action="store_true",help="Fit the complementary hand-geometry model")
     parser.add_argument("--dev",type=int,help="Use this many training classes, reserving 10 percent for rejection tests")
     parser.add_argument("--stream",action="store_true",help="Begin once all train IDs are encoded, wait for validation after fit")
     parser.add_argument("--epochs",type=int,default=42)
@@ -174,6 +192,11 @@ def main():
     if args.stream and args.dev:
         parser.error("Streaming is only for the full training partition")
     x,y,probe,truth,vocab=load(folder,args.dev or 3215,args.dev is not None,args.stream)
+    if args.articulation:
+        if args.stream or args.name=="catalogue":
+            parser.error("Use a separate --name and complete feature cache for the second model")
+        x=articulation(x)
+        probe=articulation(probe)
     device="cuda" if torch.cuda.is_available() else "cpu"
     model=Model(len(vocab),args.hidden).to(device)
     x=x.to(device); y=y.to(device); probe=probe.to(device)

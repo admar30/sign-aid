@@ -43,7 +43,7 @@ class Parts(io.RawIOBase):
         super().close()
 
 
-def clips(stream, labels):
+def clips(stream, labels, *, min_frames=5):
     # Only read literal IDs and f8 data from this specific published format.
     # No pickle.load, class resolution, code execution or imports from the data.
     key = None
@@ -56,7 +56,7 @@ def clips(stream, labels):
             if key not in labels or len(value) % (136*3*8):
                 raise ValueError("Unrecognised pose record or missing training label")
             pose = np.frombuffer(value, dtype="<f8").reshape(-1, 136, 3)
-            if not 5 <= len(pose) <= 1000 or not np.isfinite(pose).all():
+            if not min_frames <= len(pose) <= 1000 or not np.isfinite(pose).all():
                 raise ValueError("Bad coordinates")
             yield key, labels[key], pose
             key = None

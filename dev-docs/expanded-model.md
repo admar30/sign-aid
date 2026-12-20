@@ -2,6 +2,8 @@
 
 20 December 2026 · Sign Aid 0.2.0-pilot · Private, noncommercial research
 
+This page records the 0.2 baseline. The [0.3 recognition audit](recognition-audit.md) compares both versions and explains how the decision rule changed.
+
 **3,215 isolated sign labels.** The earlier 20-label limit came from a small sample selected to check camera capture and the English handoff. The new classifier learns from every label in the official training partition. A label is a gloss, a short written cue for a sign. It may have several possible meanings. The model does not interpret continuous Auslan, recover omitted context, translate facial grammar or decode a fingerspelled name.
 
 [Search results by sign](vocabulary.html) · [Original baseline](pilot-results.md) · [Release requirements](system-requirements.md)
@@ -64,7 +66,7 @@ python tools/train.py --hidden 192 --batch 256 --threads 8 --epochs 48 --seed 48
 python tools/validate.py --model .local/catalogue.san
 python tools/validate.py --studio --model .local/catalogue.san
 python tools/validate.py --studio --reuse --stride 3 --model .local/catalogue.san
-python tools/results.py --model .local/catalogue.san
+# To regenerate the historical scorecard, use tools/results.py from commit 58a8df1.
 ```
 
 For the shipped run the encoder and download overlapped. Training started with `--stream` once all 38,580 training IDs were verified. The final evaluation waited for every validation ID. The non-streaming command uses the same split. The validator checks the Java prediction against the exported training software on the validation partition and compares the two model generations on identical raw poses. The scorecard contains only aggregate per-label counts. Each label has just four evaluation examples. Avoid ranking individual signs as reliable on that basis.

@@ -4,7 +4,7 @@ import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
 
-/** Compare v0.1 and v0.2 using the same raw validation sequences. */
+/** Evaluate a single or paired catalogue alongside the original 20-label baseline. */
 public final class Validate {
     private static class Clip {
         int id,oldClass;
@@ -53,7 +53,7 @@ public final class Validate {
                         if(s!=null)old.add(s);
                     }
                 }
-                c.seq=Pose.sequence(frames);
+                c.seq=model.sequence(frames);
                 c.legacy=Engine.sequence(old);
                 clips.add(c);
             }

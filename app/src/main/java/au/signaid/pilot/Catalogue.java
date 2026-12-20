@@ -7,6 +7,9 @@ import java.util.*;
 /** The phone implementation of the temporal classifier exported by tools/train.py. */
 final class Catalogue {
     static final int VERSION=0x53414e01;
+    static final int DUAL_VERSION=0x53414e02;
+    private final Catalogue second;
+    private final float[] leads;
     final String[] labels;
     final float cutoff, gap;
     private final float[] centre, scale, head;
@@ -35,8 +38,11 @@ final class Catalogue {
     }
 
     Catalogue(InputStream source)throws IOException {
-        DataInputStream in=new DataInputStream(new BufferedInputStream(source));
-        if(in.readInt()!=VERSION)throw new IOException("Unknown network format");
+        this(new DataInputStream(new BufferedInputStream(source)),false);
+    }
+    private Catalogue(DataInputStream in,boolean nested)throws IOException {
+        int version=in.readInt();
+        if(version!=VERSION && (version!=DUAL_VERSION || nested))throw new IOException("Unknown network format");
         int count=in.readInt();
         hidden=in.readInt();
         embed=in.readInt();
@@ -56,8 +62,17 @@ final class Catalogue {
         blocks=new Layer[]{new Layer(in,Pose.D,hidden,1),new Layer(in,hidden,hidden,3),
                             new Layer(in,hidden,hidden,3),new Layer(in,hidden*4,embed,1)};
         head=read(in,count*embed);
-        if(in.read()!=-1)throw new IOException("Unexpected data at end of model");
+        second=version==DUAL_VERSION?new Catalogue(in,true):null;
+        if(second!=null && !Arrays.equals(labels,second.labels))throw new IOException("Network label mismatch");
+        leads=second==null?null:read(in,count);
+        if(leads!=null)for(float lead:leads)
+            if(lead<.055f || lead>.3f)throw new IOException("Invalid class threshold");
+        if(!nested && in.read()!=-1)throw new IOException("Unexpected data at end of model");
     }
+
+    boolean dual(){return second!=null;}
+
+    float[] sequence(List<float[]> frames){return Pose.sequence(frames,dual());}
 
     private static final class Layer {
         final float[] weights,bias;
@@ -112,6 +127,15 @@ final class Catalogue {
         float energy=0;
         for(float v:seq)energy+=Math.abs(v);
         if(!(energy>0 && Float.isFinite(energy)))return null;
+        float[] result=single(seq);
+        if(second!=null){
+            float[] alt=second.single(Pose.articulation(seq));
+            for(int i=0;i<result.length;i++)result[i]=(result[i]+alt[i])*.5f;
+        }
+        return result;
+    }
+
+    private float[] single(float[] seq){
         float[] a=embedding(seq),b=embedding(Pose.mirror(seq));
         for(int i=0;i<embed;i++)a[i]=(a[i]+b[i])*.5f;
         float[] logits=new float[labels.length];
@@ -134,6 +158,7 @@ final class Catalogue {
             }
         }
         float margin=best[0]-best[1];
-        return new Result(ids,best[0],margin,best[0]>=cutoff && margin>=gap);
+        float required=leads==null || ids[0]<0 ? gap : leads[ids[0]];
+        return new Result(ids,best[0],margin,ids[0]>=0 && best[0]>=cutoff && margin>=required);
     }
 }

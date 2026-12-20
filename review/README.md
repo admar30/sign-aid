@@ -1,6 +1,6 @@
 # Private review kit
 
-**Keep the pilot private.** Review the [per-label results](../dev-docs/vocabulary.html) before choosing examples. The [expanded model](../dev-docs/expanded-model.md) still makes mistakes and has no live phone validation. Do not recruit until the organiser and Deaf Auslan lead have reviewed the evidence and phone checks.
+**Keep the pilot private.** Review the [per-label results](../dev-docs/vocabulary.html) before choosing examples. The [0.3 recognition audit](../dev-docs/recognition-audit.md) covers known errors and signs that regressed. There has been no live phone validation. Do not recruit until the organiser and Deaf Auslan lead have reviewed the evidence and phone checks.
 
 ## Run locally
 

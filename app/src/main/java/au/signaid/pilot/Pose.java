@@ -61,6 +61,10 @@ public final class Pose {
     }
 
     static float[] sequence(List<float[]> frames){
+        return sequence(frames,false);
+    }
+
+    static float[] sequence(List<float[]> frames,boolean recoverLowCycles){
         int start=-1, end=-1, used=0, visible=0;
         for(int i=0;i<frames.size();i++){
             float[] f=frames.get(i);
@@ -68,6 +72,21 @@ public final class Pose {
             if(f[56]+f[SIDE+56]>0)visible++;
             if(start<0)start=i;
             end=i;used++;
+        }
+        boolean cycles=used>=5 && visible>=3 && used*2<end-start+1;
+        if(cycles && recoverLowCycles){
+            // A repeated low stroke may be tracked clearly throughout the interval, even
+            // though the wrist only briefly crosses the usual shoulder-relative cut.
+            int tracked=0;
+            float displacement=0;
+            for(int i=start;i<=end;i++){
+                float[] f=frames.get(i);
+                if(f[56]+f[SIDE+56]>0)tracked++;
+                for(int b=0;b<D;b+=SIDE)if(f[b+56]>0 && frames.get(start)[b+56]>0)
+                    displacement=Math.max(displacement,norm(f[b]-frames.get(start)[b],
+                                                            f[b+1]-frames.get(start)[b+1]));
+            }
+            if(tracked*5>=4*(end-start+1) && displacement>=.22f)used=tracked;
         }
         if(used<5 || visible<3){
             // Some signs are formed at the waist or legs. A low hand must actually move.
@@ -112,6 +131,24 @@ public final class Pose {
             out[n+63]=clip((.95f-out[n+1])*4,1);
         }
         return out;
+    }
+
+    /** Finger joints, cross-wrist offset and tip motion for the complementary model. */
+    static float[] articulation(float[] src){
+        float[] dst=src.clone();
+        for(int t=0;t<T;t++)for(int b=0;b<D;b+=SIDE){
+            int n=t*D+b,other=t*D+SIDE-b;
+            for(int finger=0;finger<5;finger++){
+                int j=n+4+finger*8;
+                for(int k=2;k<6;k++)dst[j+k]=src[j+k]-src[j+k-2];
+            }
+            for(int a=0;a<2;a++){
+                dst[n+2+a]=src[n+a]-src[other+a];
+                dst[n+59+a]=t==0 || t==T-1 ? 0 :
+                    clip(src[n+D+18+a]-src[n-D+18+a],2);
+            }
+        }
+        return dst;
     }
 
     static float[] mirror(float[] src){

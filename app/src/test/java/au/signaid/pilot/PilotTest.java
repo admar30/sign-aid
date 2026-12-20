@@ -52,9 +52,13 @@ public class PilotTest {
         byte[] sum=MessageDigest.getInstance("SHA-256").digest(bytes);
         assertEquals(BuildConfig.SIGN_MODEL,java.util.HexFormat.of().formatHex(sum));
         Catalogue e=new Catalogue(new ByteArrayInputStream(bytes));
+        assertTrue(e.dual());
         assertEquals(3215,new HashSet<>(Arrays.asList(e.labels)).size());
         assertTrue(Arrays.asList(e.labels).containsAll(Arrays.asList("Auslan","Animal","Bedframe")));
         assertThrows(IOException.class,()->new Catalogue(new ByteArrayInputStream(bytes,0,bytes.length-1)));
+        byte[] invalid=bytes.clone();
+        java.util.Arrays.fill(invalid,invalid.length-4,invalid.length,(byte)0);
+        assertThrows(IOException.class,()->new Catalogue(new ByteArrayInputStream(invalid)));
         bytes[0]^=1;
         assertThrows(IOException.class,()->new Catalogue(new ByteArrayInputStream(bytes)));
     }
@@ -77,6 +81,31 @@ public class PilotTest {
         Catalogue c=model();
         assertArrayEquals(seq,Pose.mirror(Pose.mirror(seq)),0);
         assertArrayEquals(c.scores(seq),c.scores(Pose.mirror(seq)),.00001f);
+        assertArrayEquals(Pose.mirror(Pose.articulation(seq)),Pose.articulation(Pose.mirror(seq)),.00001f);
+    }
+    @Test public void complementaryStreamUsesJointsAndRelativeWrists(){
+        float[] seq=new float[Pose.SIZE];
+        seq[0]=.75f;seq[64]=.25f;seq[4]=.1f;seq[6]=.6f;seq[8]=.8f;seq[10]=1.2f;
+        float[] out=Pose.articulation(seq);
+        assertEquals(.5f,out[2],.00001f);
+        assertEquals(-.5f,out[66],.00001f);
+        assertEquals(.5f,out[6],.00001f);
+        assertEquals(.2f,out[8],.00001f);
+        assertEquals(1.2f,out[10],.00001f);
+        assertEquals(.6f,seq[6],.00001f);
+    }
+    @Test public void lowRepeatedStrokesNeedUninterruptedTracking(){
+        List<float[]> frames=new ArrayList<>();
+        for(int i=0;i<17;i++){
+            float[] f=new float[Pose.D];
+            f[1]=i%4==0?.80f:1.24f;
+            f[65]=1.35f;f[56]=1;
+            frames.add(f);
+        }
+        assertNull(Pose.sequence(frames,false));
+        assertNotNull(Pose.sequence(frames,true));
+        for(int i=1;i<17;i+=2)frames.get(i)[56]=0;
+        assertNull(Pose.sequence(frames,true));
     }
     @Test public void stillLowHandsAndMissingTrackingAreRejected(){
         float[] f=new float[Pose.D];

@@ -24,7 +24,7 @@ MODEL = ROOT/"app/src/main/assets/catalogue.san"
 def vocabulary(source):
     with source.open("rb") as f:
         version, count, _, _, _, _ = struct.unpack(">4i2f", f.read(24))
-        if version != 0x53414e01 or count != 3215:
+        if version != 0x53414e02 or count != 3215:
             raise ValueError("Unexpected classifier or vocabulary size")
         items = []
         for _ in range(count):

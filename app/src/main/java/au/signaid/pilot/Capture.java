@@ -184,7 +184,7 @@ public final class Capture extends ComponentActivity {
         long elapsed=now()-begin;
         float[] sample=elapsed<400 || frames.size()<6 || (last-begin<300) || elapsed>4800
             || (timed && last>begin+3800 && frames.size()>1 && raised(frames.get(frames.size()-1)))
-            ?null:personal?Engine.sequence(frames):Pose.sequence(frames);
+            ?null:personal?Engine.sequence(frames):catalogue.sequence(frames);
         release();
         if(sample==null){fail("I couldn’t read that. Try again or type. Sign once, then lower your hands.");return;}
         if(teaching){
