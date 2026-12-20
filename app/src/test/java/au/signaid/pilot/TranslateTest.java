@@ -115,21 +115,31 @@ public class TranslateTest {
         return shadowOf(RuntimeEnvironment.getApplication()).getNextStartedActivity();
     }
 
-    private View draft(Intent intent) throws Exception {
+    private View openReview(Intent intent) throws Exception {
         Library.catalogue(app); // Prime the real APK asset before the background lookup.
         activity = Robolectric.buildActivity(Capture.class, intent).setup();
         View screen = activity.get().getWindow().getDecorView();
+        awaitReady(screen);
+        return screen;
+    }
+
+    private void awaitReady(View screen) throws Exception {
         long deadline = System.nanoTime() + 5_000_000_000L;
         while(find(screen,"Type instead")==null && System.nanoTime()<deadline) {
             shadowOf(android.os.Looper.getMainLooper()).idle();
             Thread.sleep(5);
         }
+        assertNotNull(find(screen,"Type instead"));
+    }
+
+    private View draft(Intent intent) throws Exception {
+        View screen=openReview(intent);
         for(String key : new String[]{"Type instead","T","e","n","Review wording"}) click(screen,key);
         assertNull("Nothing leaves the review screen before approval",nextLaunch());
         return screen;
     }
 
-    private void approveFromKeyboard() throws Exception {
+    private Intent startFromKeyboard() {
         startKeyboard();
         click(panel,START);
         Intent capture = nextLaunch();
@@ -139,7 +149,10 @@ public class TranslateTest {
         EditorInfo camera = new EditorInfo();
         camera.packageName = app.getPackageName();
         ime.startInput(new Editor(panel),camera);
-        View screen = draft(capture);
+        return capture;
+    }
+    private void approveFromKeyboard() throws Exception {
+        View screen = draft(startFromKeyboard());
         click(screen,"Approve and return to keyboard");
         assertTrue(activity.get().isFinishing());
         activity.close();
@@ -278,5 +291,77 @@ public class TranslateTest {
         assertNull(find(panel,INSERT));
         stale.performClick();
         assertEquals(0,editor.writes);
+    }
+
+    // Inject recognised tokens after camera capture. All subsequent UI and IME calls are real.
+    @Test public void pacedEnglishNeedsBothApprovalsAndPreservesNegation() throws Exception {
+        View screen=openReview(startFromKeyboard());
+        click(screen,"Paced sentence");
+        activity.get().reviewParts(java.util.Arrays.asList("Me","Not","Like","Tea"));
+        assertNull(find(screen,"Approve and return to keyboard"));
+        click(screen,"Review suggested English");
+        assertEquals(0,editor.writes);
+        assertNull(nextLaunch());
+        click(screen,"Approve and return to keyboard");
+        activity.close();
+        activity=null;
+        focus();
+        assertEquals(0,editor.writes);
+        click(panel,INSERT);
+        assertEquals("I do not like tea.",editor.written);
+        assertEquals(1,editor.writes);
+    }
+
+    @Test public void missedLettersCannotSlipIntoSharedWord() throws Exception {
+        View screen=openReview(new Intent(app,Capture.class));
+        click(screen,"Letter by letter");
+        activity.get().reviewParts(java.util.Arrays.asList("B","[…]","O","K"));
+        assertNull(find(screen,"Review spelling"));
+        assertNull(find(screen,"Share English with Google Translate"));
+        click(screen,"2    Missed sign · Type wording");
+        click(screen,"O");
+        click(screen,"Review wording");
+        click(screen,"Review spelling");
+        assertNull(nextLaunch());
+        click(screen,"Share English with Google Translate");
+        Intent sent=nextLaunch();
+        assertEquals("BOOK",sent.getStringExtra(Intent.EXTRA_TEXT));
+        assertEquals(TRANSLATE,sent.getPackage());
+        assertNull(nextLaunch());
+    }
+
+    @Test public void uncertainPhraseRequiresSelectionBeforeReview() throws Exception {
+        View screen=openReview(new Intent(app,Capture.class));
+        click(screen,"Connected phrase");
+        awaitReady(screen);
+        assertNotNull(find(screen,"See phrase list"));
+        activity.get().reviewConnected(new Connected.Result("i know",.4f,.95f));
+        assertNull(find(screen,"Share English with Google Translate"));
+        assertNull(find(screen,"Thank you."));
+        click(screen,"Choose manually from the full list");
+        click(screen,"Thank you.");
+        assertNull(nextLaunch());
+        click(screen,"Share English with Google Translate");
+        Intent sent=nextLaunch();
+        assertEquals(TRANSLATE,sent.getPackage());
+        assertEquals("Thank you.",sent.getStringExtra(Intent.EXTRA_TEXT));
+    }
+
+    @Test public void acceptedSpellingStillNeedsReviewAndInsert() throws Exception {
+        View screen=openReview(startFromKeyboard());
+        click(screen,"Continuous fingerspelling");
+        awaitReady(screen);
+        assertNotNull(find(screen,"See spelling list"));
+        activity.get().reviewConnected(new Connected.Result("EGG",.8f,.5f));
+        assertNull(nextLaunch());
+        assertEquals(0,editor.writes);
+        click(screen,"Approve and return to keyboard");
+        activity.close();
+        activity=null;
+        focus();
+        assertEquals(0,editor.writes);
+        click(panel,INSERT);
+        assertEquals("EGG",editor.written);
+        assertEquals(1,editor.writes);
     }
 }

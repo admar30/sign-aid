@@ -16,7 +16,8 @@ final class Vision implements AutoCloseable {
     private final HolisticLandmarker body;
     private long previous;
     static final class Frame {
-        float[] features;
+        float[] features,connected,sparse;
+        boolean faceVisible;
         String advice="Frame one face and shoulders";
         boolean crowded;
     }
@@ -29,7 +30,7 @@ final class Vision implements AutoCloseable {
                 .setRunningMode(RunningMode.VIDEO).build());
         }catch(RuntimeException|LinkageError ex){faces.close();throw ex;}
     }
-    Frame scan(ImageProxy proxy,boolean personal){
+    Frame scan(ImageProxy proxy,boolean personal,boolean connected,boolean supplemental){
         Bitmap bitmap=proxy.toBitmap();
         int angle=proxy.getImageInfo().getRotationDegrees();
         if(angle!=0){
@@ -57,6 +58,7 @@ final class Vision implements AutoCloseable {
                 if(i<=12 && (!inside(p) || p.visibility().orElse(1f)<.55))return f;
                 xy[n++]=p.x()*w;xy[n++]=p.y()*h;
             }
+            f.faceVisible=true;
             boolean hand=false;
             f.advice="Bring your hands into view";
             for(int side=0;side<2;side++){
@@ -71,6 +73,17 @@ final class Vision implements AutoCloseable {
             }
             if(!hand)return f;
             f.features=personal?Pose.sparse(xy):Pose.frame(xy);
+            if(supplemental)f.sparse=Pose.sparse(xy);
+            if(connected && r.faceLandmarks().size()>334){
+                float[] face=new float[20];
+                int k=0;
+                for(int id:new int[]{33,263,105,334,1,61,291,0,17,152}){
+                    NormalizedLandmark point=r.faceLandmarks().get(id);
+                    face[k++]=point.x()*w;
+                    face[k++]=point.y()*h;
+                }
+                f.connected=Connected.frame(xy,face);
+            }
             if(f.features!=null)f.advice="Ready  ·  One signer in view";
             return f;
         }finally{image.close();}

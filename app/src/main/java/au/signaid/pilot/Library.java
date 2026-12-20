@@ -16,6 +16,23 @@ final class Library {
         try(InputStream s=f.openRead()){return Engine.load(s);}
     }
     private static Catalogue shared;
+    private static final Connected[] connected=new Connected[2];
+
+    static synchronized Connected connected(Context c,boolean spelling)throws IOException{
+        int id=spelling?1:0;
+        if(connected[id]!=null)return connected[id];
+        String asset=spelling?"lexicon.bin":"phrases.bin";
+        String expected=spelling?BuildConfig.SPELL_MODEL:BuildConfig.PHRASE_MODEL;
+        try(InputStream s=c.getAssets().open(asset)){
+            MessageDigest md=MessageDigest.getInstance("SHA-256");
+            Connected model=new Connected(new DigestInputStream(s,md),false);
+            StringBuilder hash=new StringBuilder();
+            for(byte b:md.digest())hash.append(String.format(Locale.ROOT,"%02x",b&255));
+            if(!expected.equals(hash.toString()))throw new IOException("Unverified "+asset);
+            connected[id]=model;
+            return model;
+        }catch(NoSuchAlgorithmException e){throw new IOException(e);}
+    }
     static synchronized Catalogue catalogue(Context c)throws IOException {
         if(shared!=null)return shared;
         try(InputStream s=c.getAssets().open("catalogue.san")){

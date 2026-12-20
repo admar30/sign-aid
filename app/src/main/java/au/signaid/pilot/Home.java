@@ -24,12 +24,12 @@ public final class Home extends Activity {
         logo.setScaleType(ImageView.ScaleType.FIT_START);
         Ui.add(page,logo,0).getLayoutParams().height=Ui.dp(this,54);
         Ui.tag(page,"SIGN AID    /    PRIVATE PILOT");
-        Ui.title(page,"Try one sign at a time");
-        Ui.body(page,"Explore 3,215 isolated Auslan sign labels. Check the meaning before sharing. The app can miss signs or suggest the wrong words.");
+        Ui.title(page,"Sign a message");
+        Ui.body(page,"Check the English before sharing. Sign Aid can miss signs or suggest the wrong words.");
         LinearLayout first=Ui.card(page,Ui.MINT);
         Ui.tag(first,"01    CAMERA REVIEW");
-        Ui.text(first,"Try a sign",24,Ui.INK,true,8);
-        Ui.body(first,"No keyboard setup needed. Try a listed sign, then one outside the list. Record the first suggestion on your invitation page.");
+        Ui.text(first,"One sign or a short turn",24,Ui.INK,true,8);
+        Ui.body(first,"Choose from 3,215 individual signs or try experimental phrases, paced sentences and fingerspelling. For the vocabulary study use one sign.");
         Ui.primary(first,"Start a review",()->launch(false,false));
         Ui.other(first,"Search all 3,215 labels",this::browse);
         LinearLayout google=Ui.card(page,Ui.WHITE);
@@ -45,7 +45,7 @@ public final class Home extends Activity {
         LinearLayout local=Ui.card(page,Ui.WHITE);
         Ui.tag(local,"03    OPTIONAL PRACTICE");
         Ui.text(local,"My own signs",21,Ui.INK,true,8);
-        Ui.body(local,"Teach your own shortcuts with three examples each. Use at least two different labels. These stay separate from pilot results.");
+        Ui.body(local,"Teach your own shortcuts with three examples each. Use at least two different labels. Teach O and Q to enable optional personal letters in Letter by letter. Keep personal results out of pilot scores.");
         try{
             Engine e=Library.personal(this);
             Ui.body(local,e.words.size()+" of 20 saved"+(e.words.isEmpty()?"":"  ·  "+String.join("  ·  ",e.words.keySet())));
@@ -57,7 +57,7 @@ public final class Home extends Activity {
             .setPositiveButton("Delete all",(d,w)->{Library.clear(this);recreate();}).setNegativeButton("Keep",null).show());
         Ui.body(page,"Independent research pilot  ·  "+BuildConfig.VERSION_NAME+"\nFor low-risk testing only. Keep using a qualified interpreter when needed.");
         Ui.other(page,"Data and credits",()->new AlertDialog.Builder(this).setTitle("How this works")
-            .setMessage("Video is processed in memory on this phone. No microphone, analytics or automatic uploads. Only teaching saves local motion examples and labels. Review feedback is separate.\n\nThe experimental model learns from MM-WLAuslan motion samples by Shen et al. (2024), using a temporal classifier trained on reduced landmarks. Model under CC BY-NC-SA 4.0.\nhttps://uq-cvlab.github.io/MM-WLAuslan-Dataset/\nhttps://creativecommons.org/licenses/by-nc-sa/4.0/\n\nCameraX and MediaPipe by Google and contributors. Independent of Google.")
+            .setMessage("Video is processed in memory on this phone. No microphone, analytics or automatic uploads. Only teaching saves local motion examples and labels. Review feedback is separate.\n\nIndividual signs use MM-WLAuslan by Shen et al. (2024). Model under CC BY-NC-SA 4.0.\nhttps://uq-cvlab.github.io/MM-WLAuslan-Dataset/\nhttps://creativecommons.org/licenses/by-nc-sa/4.0/\n\nPhrase and spelling models use adapted Auslan-Daily Communication poses and labels by Shen et al. (2023).\nhttps://uq-cvlab.github.io/Auslan-Daily-Dataset/\nhttps://creativecommons.org/licenses/by/4.0/\n\nCameraX and MediaPipe by Google and contributors. Independent of Google.")
             .setPositiveButton("Close",null).show());
     }
     private void browse(){

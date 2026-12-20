@@ -1,15 +1,17 @@
 # Sign Aid
 
-**Private research build 0.3.0-pilot · Android 9+ on ARM64 · Release on hold**
+**Private research build 0.4.0-pilot · Android 9+ on ARM64 · Release on hold**
 
-Sign Aid recognises isolated Auslan signs across 3,215 labels. Review or correct the English, discard it, or add another sign. The app joins your selections in order. It cannot translate continuous signing or infer grammar. After review you can share English with the Google Translate Android app, or use the optional Sign Aid keyboard to insert it there. Google controls the receiving app, supported languages and subsequent translation.
+Sign Aid recognises 3,215 individual Auslan labels. You can now sign a paced sequence, correct each part, try optional English sentence suggestions and spell letter by letter. The two connected input modes are research previews with very low coverage. Sign Aid cannot reliably translate natural conversation. See the [0.4 results and limitations](dev-docs/connected-signing.md) before using them.
 
-The two recognition models learned from 38,541 tracked performances from the front camera. On 12,860 archived attempts, rejections fell from 31.6% to 29.2% and accuracy among displayed answers rose from 98.19% to 98.59%. Results vary by sign. Check the [searchable vocabulary results](dev-docs/vocabulary.html) and [failure analysis, evaluation and licence](dev-docs/recognition-audit.md) before testing. There has been no live phone validation or community approval.
+After review you can share English with the Google Translate Android app, or use the optional Sign Aid keyboard to insert it there. Google controls the receiving app, supported languages and subsequent translation.
+
+The unchanged **One sign** model learned from 38,541 tracked performances. On 12,860 archived attempts it declined 29.2% and got 98.59% of the displayed labels right. These figures apply only to isolated signing. Check the [searchable vocabulary results](dev-docs/vocabulary.html) and [failure analysis, evaluation and licence](dev-docs/recognition-audit.md) before testing. There has been no live phone validation or community approval.
 
 ## Try the private build
 
 1. Use the local [signed APK](dist/SignAid-pilot.apk) and [file digest](dist/SignAid-pilot.apk.sha256) on a supervised test phone. These build outputs are excluded from source control. Check the file and the organiser before installation.
-2. Choose **Start a review** or **Search all 3,215 labels**. The vocabulary search helps plan a test and never supplies the intended answer to the model. After agreement and camera permission, frame one adult signer. Tap Start, wait two seconds, sign once and lower hands. The capture stops after four seconds or when you press Stop.
+2. Choose **Start a review**. Keep **One sign** for the original study or change input on the consent screen. For **Paced sentence** and **Letter by letter**, lower both hands for about half a second between signs, then tap Stop. Correct gaps before approving. For **Connected phrase** and **Continuous fingerspelling**, see the lists first. Most attempts are declined. Search selections never supply the intended answer to the model.
 3. Record the first suggestion before correcting it. Try **Orange juice** or **Sunrise**, then a sign outside the list. Sharing with Google and enabling the keyboard are optional. [Phone checklist](review/README.md#phone-check)
 4. **My own signs** saves three motion examples per shortcut on this device with separate consent. Teach at least two distinct shortcuts. Use **Delete my shortcuts** to remove them. Keep personal attempts out of vocabulary testing.
 

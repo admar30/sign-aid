@@ -6,7 +6,7 @@ Version 0.1 | 20 December 2026 | Proposed Android research pilot
 
 ## Purpose and scope
 
-**Implementation status** · The [0.3 private pilot](recognition-audit.md) tests 3,215 isolated sign labels, includes a standalone review route and offers optional personal examples. The release tests, community-approved phrase meanings and native Google objective remain open.
+**Implementation status** · [0.4](connected-signing.md) adds paced sign and letter sequences, optional English wording and two low-coverage research previews to the [isolated model](recognition-audit.md). Paced capture allows 20 seconds for ten separate signs. The connected modes keep the eight-second maximum. The release tests, community-approved phrase meanings and native Google objective remain open.
 
 An Auslan signer and a person who cannot sign should be able to exchange a short everyday request using a phone with Google Translate open. Either person can hold the phone. The signer must be able to review the English meaning before it leaves Sign Aid.
 
