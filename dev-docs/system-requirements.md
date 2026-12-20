@@ -6,6 +6,8 @@ Version 0.1 | 20 December 2026 | Proposed Android research pilot
 
 ## Purpose and scope
 
+**Implementation status** · The [private pilot](pilot-results.md) tests isolated signs, includes a standalone review route and offers optional personal examples. The release tests and native Google objective remain open.
+
 An Auslan signer and a person who cannot sign should be able to exchange a short everyday request using a phone with Google Translate open. Either person can hold the phone. The signer must be able to review the English meaning before it leaves Sign Aid.
 
 **What gets updated.** Sign Aid inserts confirmed English into the existing Google Translate source text field. The user chooses English as the source and sets the target language in Translate. Google controls its own output, history and network behaviour. This pilot makes no change to Google's software, model, camera mode or supported languages.

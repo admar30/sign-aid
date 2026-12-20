@@ -1,4 +1,4 @@
-# Participant data, research inputs and model outputs remain outside Git.
+# Keep participant data, research inputs and checkpoints private. The licensed pilot asset is tracked.
 /data/
 /datasets/
 /recordings/
@@ -17,3 +17,20 @@
 *.tflite
 *.safetensors
 *.zip
+/.local/
+/.gradle/
+/.idea/
+local.properties
+**/build/
+/dist/
+*.jks
+*.keystore
+*.apk
+*.aab
+*.iml
+__pycache__/
+/private/
+*.sqlite3*
+*.db
+*.task
+*.p12

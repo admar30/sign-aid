@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign Aid · Auslan community review</title>
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/style.css">
+<script defer src="/pilot.js"></script>
+</head>
+<body>
+<header><a class="brand" href="/"><img src="/mark.svg" alt="" width="42" height="42">Sign Aid</a><span class="pill">Private pilot</span></header>
+<main>
+<noscript>This review form requires JavaScript. Ask your organiser for an accessible alternative.</noscript>
+<div id="public" hidden>
+<section class="hero">
+<div class="intro"><div class="eyebrow">Auslan community review</div>
+<h1>Would you say<br>it <em>that way?</em></h1>
+<p class="lead">We’re inviting Deaf Auslan users to test what a phone camera understands. Try a sign, check the English suggestion and tell us where it went wrong.</p>
+<a class="button" href="#join">Register interest <span aria-hidden="true">↘</span></a>
+<p class="small">18 and over &nbsp; · &nbsp; Android 9+ on ARM64 &nbsp; · &nbsp; About 10 minutes</p>
+</div>
+<div class="art" aria-label="An example screen shows a choice between editing a suggested word and trying again." role="img">
+<svg class="waves" viewBox="0 0 480 450" fill="none" aria-hidden="true">
+<circle cx="86" cy="390" r="165" fill="#afded1"/><circle cx="384" cy="43" r="135" fill="#d5f7dd"/>
+<path d="M-30 126C162 -89 204 330 550 87M-30 154C162 -61 204 358 550 115M-30 182C162 -33 204 386 550 143" stroke="#006f64" stroke-width="2"/>
+<path d="M-20 355C220 480 255 111 510 300M-20 371C220 496 255 127 510 316" stroke="#fff" stroke-width="3"/>
+</svg>
+<div class="phone"><div class="speaker"></div><img src="/mark.svg" width="37" height="37" alt=""><strong>Is this what<br>you meant?</strong>
+<div class="bubble"><span>Suggestion</span>Orange</div>
+<div class="key">Edit wording</div><div class="key light">Try again</div></div>
+<div class="note">Your call <span aria-hidden="true">✓</span></div>
+</div></section>
+<section class="steps"><div><span>01</span><h2>Try two signs</h2><p>Choose one of the 20 listed signs. Then try one outside the list. The app often misses signs and may guess incorrectly.</p></div>
+<div><span>02</span><h2>Check the first result</h2><p>Record the first suggestion, even when it’s wrong. “No match” is useful feedback too. Tell us about regional differences.</p></div>
+<div><span>03</span><h2>Decide what to share</h2><p>Video stays on your phone. You can try sharing English with Google Translate or skip that step entirely.</p></div></section>
+<section class="panel split" id="join"><div><div class="eyebrow">Join the pilot</div><h2>Interested in testing?</h2>
+<p>This is a small noncommercial study of isolated signs. It cannot interpret a conversation. Participation is voluntary and you can withdraw.</p>
+<p class="small">Please register once. We’ll only use your email to contact you about this pilot. Signups expire after 30 days. Keep your original withdrawal link.</p></div>
+<form id="signup">
+<label for="email">Email address</label><input id="email" name="email" type="email" maxlength="254" placeholder="you@example.com" required autocomplete="email">
+<label class="check"><input type="checkbox" required name="consent">I’m 18 or older, use Auslan and agree to be contacted about taking part.</label>
+<button>Request an invitation</button><p class="status" role="status"></p></form></section>
+</div>
+<div id="review" hidden>
+<div class="eyebrow">Invitation only &nbsp; / &nbsp; Pilot 0.1.0</div>
+<h1>Check a <em>suggestion.</em></h1>
+<p class="lead">Use one sign at a time. This early build makes mistakes. Please avoid private information, urgent situations and decisions that need an interpreter.</p>
+<section class="panel">
+<h2>1. Try the pilot</h2>
+<p>For 64-bit ARM phones with Android 9 or later. This is an independent test APK outside the Play Store. Confirm the invitation and file fingerprint with your organiser before installing. If Android warns you or you are unsure, stop and ask the organiser for help.</p>
+<details><summary>File fingerprint and model credit</summary>
+<code id="hash"></code><p>Motion examples adapted from <a href="https://uq-cvlab.github.io/MM-WLAuslan-Dataset/docs/en/dataset-download">MM-WLAuslan, Shen et al.</a> under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. We reduced and resampled pose landmarks. Use for noncommercial review only.</p></details>
+<form id="download"><label class="check"><input name="consent" type="checkbox" required>I’m 18 or older and agree to private, noncommercial testing. I won’t share this invitation.</label><button id="download-button">Download pilot</button><p class="status" role="status"></p></form>
+<p>Open <b>Sign Aid → Start a review</b>. Get consent from everyone in view. Keep your face, upper body and hands visible. Tap Start, wait two seconds, sign once and lower your hands. No keyboard setup is required.</p>
+<details><summary>Optional Google Translate check</summary><p>Choose English as the source and a target language. In Sign Aid, share only words you approve. To try insertion instead, follow the keyboard setup in Sign Aid. Return to Translate, tap the empty English source field and select Sign Aid. Approve the draft, check the destination and tap Insert once. Use Switch keyboard to return to normal typing.</p><p>Only send harmless examples. Google may store or process them. If unexpected text appears, stop and report it below.</p></details>
+</section>
+<section class="panel" id="feedback"><h2>2. Report one attempt</h2>
+<p>Use the pilot vocabulary, with no personal shortcuts. Report the first result before editing. Try one listed sign and one unlisted sign in separate attempts.</p>
+<form id="trial"><div class="grid">
+<label>What did you sign?<select required name="intended"></select></label>
+<label>What appeared first?<select required name="shown"></select></label>
+<label>Did it convey the meaning?<select required name="judgement"></select></label>
+<label>Which camera?<select required name="camera"></select></label>
+<label>Google Translate check<select required name="handoff"></select></label>
+<label>What do you think so far?<select required name="verdict"></select></label>
+</div>
+<label>What should we change? <small>Optional · 350 characters</small>
+<textarea rows="3" name="notes" maxlength="350" placeholder="Tell us about wording, regional signs or barriers. Leave out names, contact details and links."></textarea></label>
+<p class="small">Only these answers, an invitation number, time and build ID are stored. No camera uploads. Responses and invitation expire 14 days after issue. Keep your invitation to withdraw early. Withdrawing cannot uninstall the app or clear Google’s history.</p>
+<label class="check"><input type="checkbox" required name="consent">I am 18 or older and agree to my answers being used for this pilot review.</label>
+<button>Submit this attempt</button><p class="status" role="status"></p></form>
+</section>
+<details><summary>Withdraw from the pilot</summary><p>This permanently deletes the answers for this invitation and revokes it. If you registered separately, use your original signup receipt to delete that email address too.</p><button class="danger" id="withdraw">Delete my feedback and revoke access</button></details>
+</div>
+<section id="receipt" class="panel" hidden><h2 id="message" tabindex="-1"></h2><p id="more"></p><a id="link" hidden>Withdrawal link</a><button class="danger" id="leave" hidden>Withdraw my signup</button></section>
+</main>
+<footer>Sign Aid &nbsp; / &nbsp; Independent research pilot <span>Unaffiliated with Google. No public release.</span></footer>
+</body></html>

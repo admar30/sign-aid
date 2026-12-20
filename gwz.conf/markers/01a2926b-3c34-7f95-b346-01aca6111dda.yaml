@@ -1,0 +1,15 @@
+schema: gwz.marker/v0
+gwz_commit_id: 01a2926b-3c34-7f95-b346-01aca6111dda
+workspace_id: ws_default
+created_at: unix-ms:1797752831029
+created_by:
+  actor_id: unknown
+root:
+  path: .
+  before_commit: 1600f1555c6d5114586069666c3bdc87d9a9bb46
+  branch: main
+selected_targets:
+- '@root'
+committed_targets:
+- '@root'
+members: {}

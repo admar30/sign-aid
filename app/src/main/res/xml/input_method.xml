@@ -1,0 +1,5 @@
+<input-method xmlns:android="http://schemas.android.com/apk/res/android"
+    android:settingsActivity="au.signaid.pilot.Home"
+    android:supportsSwitchingToNextInputMethod="true">
+    <subtype android:imeSubtypeMode="keyboard" android:languageTag="en-AU" android:imeSubtypeLocale="en_AU"/>
+</input-method>

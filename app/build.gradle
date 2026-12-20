@@ -1,0 +1,82 @@
+plugins { id 'com.android.application' }
+
+def media = [
+    'holistic.task': ['holistic_landmarker/holistic_landmarker/float16/1/holistic_landmarker.task',
+                      'e2dab61191e2dcd0a15f943d8e3ed1dce13c82dfa597b9dd39f562975a50c3f8'],
+    'faces.tflite': ['face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite',
+                     'b4578f35940bf5a1a655214a1cce5cab13eba73c1297cd78e1a04c2380b0152f']
+]
+def vision = layout.buildDirectory.dir('generated/assets/vision')
+def pilotStore = rootProject.file('.local/pilot.p12')
+def secretFile = rootProject.file('.local/pilot.secret')
+tasks.register('prepareVision') {
+    def cache = rootProject.file('.local')
+    doLast {
+        cache.mkdirs()
+        File destination = vision.get().asFile
+        destination.mkdirs()
+        media.each { name, spec ->
+            File model = new File(cache, name)
+            if (!model.exists()) {
+                File temp = new File(cache, name+'.partial')
+                new URI('https://storage.googleapis.com/mediapipe-models/'+spec[0]).toURL().withInputStream { src ->
+                    temp.withOutputStream { it << src }
+                }
+                java.nio.file.Files.move(temp.toPath(), model.toPath())
+            }
+            if (java.security.MessageDigest.getInstance('SHA-256').digest(model.bytes).encodeHex().toString() != spec[1])
+                throw new GradleException("Check or remove damaged model " + model)
+            new File(destination, name).bytes = model.bytes
+        }
+    }
+}
+preBuild.dependsOn prepareVision
+
+android {
+    namespace 'au.signaid.pilot'
+    compileSdk 35
+    buildFeatures { buildConfig true }
+    sourceSets.main.assets.srcDir(vision)
+    signingConfigs {
+        if (pilotStore.exists() && secretFile.exists()) {
+            privatePilot {
+                storeFile pilotStore
+                storePassword secretFile.text.trim()
+                keyAlias 'pilot'
+                keyPassword secretFile.text.trim()
+                storeType 'pkcs12'
+            }
+        }
+    }
+    buildTypes {
+        pilot {
+            initWith release
+            debuggable false
+            signingConfig signingConfigs.findByName('privatePilot')
+            matchingFallbacks = ['release']
+        }
+    }
+    defaultConfig {
+        applicationId 'au.signaid.pilot'
+        minSdk 28
+        targetSdk 35
+        versionCode 1
+        versionName '0.1.0-pilot'
+        buildConfigField 'String', 'SIGN_MODEL', '"17df7ec94722c2a1b1da53864adfd764ce6d0e331e7f25a1cc98dde8bb758b29"'
+        ndk { abiFilters 'arm64-v8a' }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    androidResources { noCompress += ['task', 'tflite'] }
+}
+
+dependencies {
+    implementation 'androidx.activity:activity:1.10.1'
+    implementation 'androidx.camera:camera-camera2:1.4.2'
+    implementation 'androidx.camera:camera-lifecycle:1.4.2'
+    implementation 'androidx.camera:camera-view:1.4.2'
+    implementation 'com.google.mediapipe:tasks-vision:0.10.21'
+    testImplementation 'junit:junit:4.13.2'
+}
