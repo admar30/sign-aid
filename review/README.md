@@ -29,6 +29,18 @@ python review/server.py report --details
 
 A loopback link works only on this computer. **Do not send localhost links to participants.** For a supervised Android phone connected over an authorised development USB session, run `adb reverse tcp:18765 tcp:18765` on the host. Open the individual invitation URL on that phone. Remove the mapping afterwards with `adb reverse --remove tcp:18765`. Skip USB debugging on participant devices. A facilitator can instead use a project-owned phone and have the participant enter feedback on the review computer.
 
+## Google Translate compatibility
+
+The pilot hands approved English to the [Google Translate Android app](https://play.google.com/store/apps/details?id=com.google.android.apps.translate). The keyboard uses [Android text insertion](https://developer.android.com/reference/android/view/inputmethod/InputConnection#commitText(java.lang.CharSequence,int)). Sharing uses [Android plain text sharing](https://developer.android.com/training/sharing/send). A successful launch or keyboard callback cannot establish that Translate received and translated the correct phrase.
+
+1. Run the [automated checks](../README.md#keep-google-translate-working) on every feature change. Keep recognition output local and editable until approval, even when adding continuous signing. The current review flow limits handoff to 200 characters. Check this limit when adding longer output.
+2. Run the phone check below **early** on the current pilot. Repeat on each candidate for external testing and after changes to Android, Translate, the keyboard or the capture and review flow. Start with fixed wording so a recognition error cannot mask a handoff problem. Repeat with a camera suggestion and an edited draft. Exercise both routes separately.
+3. Record results privately per device using the fields below. A route stays unverified until someone observes the correct English in the source field and successful translation. Mark a failed route and keep the affected version out of recruitment until corrected and retested. Apply [T1 and T2](../dev-docs/system-requirements.md#acceptance-tests) for formal acceptance. If another app, the language search field or an existing draft receives a write, stop immediately.
+
+| Build and APK digest | Device and Android version | Translate version and UI language | Keyboard | Share | Cancellation and wrong field | Date and notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0.3.0-pilot · [digest](../dist/SignAid-pilot.apk.sha256) | Awaiting device | Unknown | Untested | Untested | Untested on hardware | No live result yet |
+
 ## Phone check
 
 Before recruiting, use a project-owned ARM64 phone with Android 9 or newer and a current Google Translate installation. Check the SHA-256 against the independently supplied [digest](../dist/SignAid-pilot.apk.sha256). Decline installation if there is a mismatch. This build is for supervised sideloading only. Do not bypass security warnings.

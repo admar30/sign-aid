@@ -36,6 +36,12 @@ android {
     namespace 'au.signaid.pilot'
     compileSdk 35
     buildFeatures { buildConfig true }
+    testOptions {
+        unitTests.includeAndroidResources = true
+        unitTests.all {
+            systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2'
+        }
+    }
     sourceSets.main.assets.srcDir(vision)
     signingConfigs {
         if (pilotStore.exists() && secretFile.exists()) {
@@ -79,4 +85,5 @@ dependencies {
     implementation 'androidx.camera:camera-view:1.4.2'
     implementation 'com.google.mediapipe:tasks-vision:0.10.21'
     testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.15.1'
 }

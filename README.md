@@ -27,6 +27,12 @@ The build script generates a local pilot key on first use, tests, lints, signs a
 
 Open [the local review portal](http://127.0.0.1:18765/) while the server runs. The [review guide](review/README.md) covers recruitment, invitations, withdrawal, reports and release checks. Nothing here sends invitations automatically or publishes an app.
 
+## Keep Google Translate working
+
+Every feature must preserve both ways to send reviewed English. The pilot build runs [TranslateTest](app/src/test/java/au/signaid/pilot/TranslateTest.java) before copying the APK to dist. For a focused check run `./gradlew testPilotUnitTest --tests au.signaid.pilot.TranslateTest`. The first run downloads test dependencies and simulated Android 9 and 15 runtimes from Maven. Those dependencies stay out of the APK.
+
+These checks drive Sign Aid's review screen with a fixed phrase, exercise the keyboard against a simulated editor and inspect the outgoing Android share request. They cannot confirm what an installed version of Google Translate will accept. Follow the [compatibility checks](review/README.md#google-translate-compatibility) on real devices before treating a version as supported.
+
 ## Research and requirements
 
 1. [Feasibility and project costs](dev-docs/feasibility.md) explains what can be built and what would stop the project.
