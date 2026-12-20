@@ -18,6 +18,8 @@ public class ConnectedTest {
     @Test public void modelsArePinnedAndRejectEmptyFrames()throws Exception{
         Connected p=model("phrases",false,BuildConfig.PHRASE_MODEL);
         Connected s=model("lexicon",false,BuildConfig.SPELL_MODEL);
+        assertTrue(p.paired());
+        assertTrue(s.paired());
         assertEquals(35,p.labels.length);
         assertTrue(Arrays.asList(p.labels).contains("see you next time"));
         assertEquals(.9947f,p.threshold("see you next time"),1e-6f);
@@ -29,6 +31,20 @@ public class ConnectedTest {
         assertFalse(s.predict(Collections.emptyList()).accepted);
         assertFalse(p.predict(Collections.emptyList()).accepted);
     }
+    @Test public void secondOpinionOnlyOffersMatchingUnconfirmedText(){
+        Connected.Result base=new Connected.Result("EGG",.8f,.93f);
+        Connected.Result match=new Connected.Result("EGG",.9f,.8f);
+        Connected.Result other=new Connected.Result("ICE",.99f,.8f);
+        Connected.Result option=Connected.compare(base,match,.84f);
+        assertTrue(option.possible);
+        assertFalse(option.accepted);
+        assertSame(base,Connected.compare(base,other,.8f));
+        assertSame(base,Connected.compare(base,match,.86f));
+        assertSame(match,Connected.compare(match,base,.8f));
+        Connected.Result empty=new Connected.Result("",1,.8f);
+        assertSame(empty,Connected.compare(empty,empty,.8f));
+    }
+
     @Test public void damagedThresholdTableCannotLoad()throws Exception{
         byte[] data=java.nio.file.Files.readAllBytes(new File("src/main/assets/phrases.bin").toPath());
         assertThrows(IOException.class,()->new Connected(new ByteArrayInputStream(data,0,data.length-4),false));

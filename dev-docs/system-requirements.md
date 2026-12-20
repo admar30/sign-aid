@@ -6,7 +6,7 @@ Version 0.1 | 20 December 2026 | Proposed Android research pilot
 
 ## Purpose and scope
 
-**Implementation status** · [0.5](signer-audit.md) corrects signer tracking in training and adds News to both connected models. The [isolated model](recognition-audit.md), [paced signs and letters](connected-signing.md) and optional English wording remain available. Paced capture allows 20 seconds for ten separate signs. Connected phrase allows eight seconds and continuous fingerspelling allows six. Both use fixed lists and require review. The release tests, community-approved phrase meanings and native Google objective remain open.
+**Implementation status** · [0.6](banz-evaluation.md) adds an optional second check to the [0.5 models](signer-audit.md). A possible match must remain hidden until requested and require explicit selection before normal review. Backing out leaves the existing draft unchanged. The [isolated model](recognition-audit.md), [paced signs and letters](connected-signing.md) and optional English wording remain available. Paced capture allows 20 seconds for ten separate signs. Connected phrase allows eight seconds and continuous fingerspelling allows six. Both use fixed lists and require review. The release tests, community-approved phrase meanings and native Google objective remain open.
 
 An Auslan signer and a person who cannot sign should be able to exchange a short everyday request using a phone with Google Translate open. Either person can hold the phone. The signer must be able to review the English meaning before it leaves Sign Aid.
 

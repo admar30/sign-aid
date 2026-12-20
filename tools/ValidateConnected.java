@@ -26,7 +26,7 @@ public final class ValidateConnected {
                 model=new Connected(in,name.equals("spell"));
             }
             for(String split:splits){
-                int n=0,hit=0,bad=0,falsePositive=0,supported=0;
+                int n=0,hit=0,bad=0,falsePositive=0,supported=0,options=0,correctOptions=0;
                 float max=0;
                 try(DataInputStream in=new DataInputStream(new BufferedInputStream(
                         new FileInputStream(new File(dir,name+"-"+split+".raw"))))){
@@ -35,7 +35,13 @@ public final class ValidateConnected {
                         for(int i=0;i<x.length;i++)x[i]=in.readFloat();
                         String target=line(in),expected=line(in);
                         float score=in.readFloat();
+                        boolean accepted=model.paired()?in.readBoolean():!expected.isEmpty() && score>=model.threshold(expected);
+                        boolean possible=model.paired() && in.readBoolean();
                         Connected.Result result=model.infer(x);
+                        if(result.possible){
+                            options++;
+                            if(result.text.equals(target))correctOptions++;
+                        }
                         n++;
                         if(!target.isEmpty())supported++;
                         if(result.accepted){
@@ -44,13 +50,13 @@ public final class ValidateConnected {
                             if(target.isEmpty())falsePositive++;
                         }
                         max=Math.max(max,Math.abs(score-result.score));
-                        if(!result.text.equals(expected) || result.accepted!=(!expected.isEmpty() && score>=model.threshold(expected)))
+                        if(!result.text.equals(expected) || result.accepted!=accepted || result.possible!=possible)
                             throw new IOException("Output disagreement on "+name+" "+split+" row "+n);
                     }
                 }
                 if(max>.001f || n==0)throw new IOException("Invalid score comparison");
-                System.out.printf(Locale.ROOT,"%s %s total=%d supported=%d correct=%d wrong=%d false=%d declined=%d maxDelta=%.8f%n",
-                        name,split,n,supported,hit,bad,falsePositive,n-hit-bad,max);
+                System.out.printf(Locale.ROOT,"%s %s total=%d supported=%d correct=%d wrong=%d false=%d declined=%d optional=%d correctOptional=%d maxDelta=%.8f%n",
+                        name,split,n,supported,hit,bad,falsePositive,n-hit-bad,options,correctOptions,max);
             }
         }
     }

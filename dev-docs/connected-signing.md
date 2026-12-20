@@ -1,6 +1,6 @@
 # Connected signing and spelling in Sign Aid
 
-**Use the [0.5 signer audit and new results](signer-audit.md) for the current build.** The 0.4 training reader often selected another person in multi-person clips. The controls below are still current. All connected metrics and training instructions on this page are historical.
+**See the [0.6 additional data and testing](banz-evaluation.md) and [0.5 signer audit](signer-audit.md).** The 0.4 training reader often selected another person in multi-person clips. The controls below are still current. All connected metrics and training instructions on this page are historical.
 
 21 December 2026 · Private Android pilot · Keep recruitment and publication on hold
 
@@ -13,7 +13,7 @@ Start a review or select Sign Aid in an empty English source field in Google Tra
 - **Letter by letter** treats each segment as a separate letter. Lower both hands even between repeated letters. The base classifier includes 24 single-letter labels. A letter must rank first across the vocabulary with score at least 0.60 and margin at least 0.08. For O and Q, teach three examples of each using **My own signs**. Then enable **Use my O and Q for this draft** in Letter by letter. Only those two personal labels can fill a rejected segment. They use the existing on-device matcher with a stricter distance limit of 0.08. The personal fallback has synthetic tests only. Use the correction controls when a letter is missing or wrong.
 - **Connected phrase** takes up to eight seconds of unsegmented movement and predicts one of 34 short expressions or declines. **Continuous fingerspelling** takes up to six seconds and checks a whole word against 88 spelling candidates. Both lists are accessible before capture. Both models use facial geometry, hands and upper body. There is no reliable interpretation of facial grammar, arbitrary names or open conversation. The camera may skip signs without marking a gap. Review for omissions, negation and changes of meaning.
 
-After a rejection, retry, type or select manually from an alphabetical list. Manual selections and corrections never count as accurate recognition. The two research modes have extremely low coverage. Do not use them to communicate important information.
+After a rejection, retry, type or select manually from an alphabetical list. If **Check a possible match** appears, you can view an unconfirmed suggestion, back out or select **Use this wording for review**. Sending still requires approval. Manual selections and corrections never count as accurate recognition. The two research modes have extremely low coverage. Do not use them to communicate important information.
 
 ## Historical 0.4 results on the incorrect tracks
 

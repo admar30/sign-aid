@@ -4,31 +4,41 @@ import java.io.*;
 import java.nio.ByteBuffer;
 import java.util.*;
 
-/** Direct temporal classifiers trained on Auslan-Daily, independent of the isolated vocabulary. */
+/** Temporal classifiers with an optional independent check for an unconfirmed result. */
 final class Connected {
     static final int D=106, T=48, H=96;
     private static final int[] RATES={1,1,2,4,8};
     final boolean spelling;
     final String[] labels;
     final float cutoff;
-    private final float[] mean, scale, head, bias, cutoffs;
+    private final float[] mean, scale, head, bias, cutoffs, reviewLimits;
+    private final Connected second;
     private final float[][] kernels=new float[5][], offsets=new float[5][];
 
     static final class Result {
         final String text;
         final float score;
-        final boolean accepted;
+        final boolean accepted, possible;
         Result(String text,float score,float cutoff) {
+            this(text,score,!text.isEmpty() && score>=cutoff && text.length()<=80,false);
+        }
+        private Result(String text,float score,boolean accepted,boolean possible){
             this.text=text;
             this.score=score;
-            accepted=!text.isEmpty() && score>=cutoff && text.length()<=80;
+            this.accepted=accepted;
+            this.possible=possible;
         }
     }
 
     Connected(InputStream source,boolean spell) throws IOException {
-        DataInputStream in=new DataInputStream(new BufferedInputStream(source));
+        this(new DataInputStream(new BufferedInputStream(source)),spell,true);
+    }
+
+    private Connected(DataInputStream in,boolean spell,boolean allowPair) throws IOException {
         int format=in.readInt();
-        boolean perLabel=format==0x534c5402;
+        boolean pair=format==0x534c5403;
+        if(pair && !allowPair)throw new IOException("Nested models");
+        boolean perLabel=pair || format==0x534c5402;
         if((format!=0x534c5401 && !perLabel) || (spell && perLabel) || in.readInt()!=(spell?1:0))
             throw new IOException("Unexpected sequence model");
         spelling=spell;
@@ -61,7 +71,25 @@ final class Connected {
             cutoffs=new float[count];
             Arrays.fill(cutoffs,cutoff);
         }
-        if(in.read()!=-1)throw new IOException("Extra model data");
+        if(pair){
+            reviewLimits=read(in,count);
+            for(float c:reviewLimits)if(c<.8f || c>1)throw new IOException("Invalid review threshold");
+            second=new Connected(in,false,false);
+            if(!Arrays.equals(labels,second.labels))throw new IOException("Mismatched vocabularies");
+        }else{
+            second=null;
+            reviewLimits=null;
+        }
+        if(allowPair && in.read()!=-1)throw new IOException("Extra model data");
+    }
+
+    boolean paired(){return second!=null;}
+
+    static Result compare(Result original,Result alternate,float limit){
+        if(original.accepted || original.text.isEmpty() || !original.text.equals(alternate.text))return original;
+        float mean=(original.score+alternate.score)*.5f;
+        // Agreement can offer a separate review action. It never approves wording.
+        return mean>=limit?new Result(original.text,mean,false,true):original;
     }
 
     float threshold(String label){
@@ -115,6 +143,10 @@ final class Connected {
     }
 
     Result predict(List<float[]> frames){
+        return predict(frames,true);
+    }
+
+    Result predict(List<float[]> frames,boolean check){
         if(frames.size()<4)return new Result("",0,cutoff);
         float[] seq=new float[T*D];
         for(int t=0;t<T;t++){
@@ -124,10 +156,18 @@ final class Connected {
             float[] left=frames.get(a),right=frames.get(Math.min(a+1,frames.size()-1));
             for(int j=0;j<D;j++)seq[t*D+j]=left[j]+w*(right[j]-left[j]);
         }
-        return infer(seq);
+        return check?infer(seq):primary(seq);
     }
 
     Result infer(float[] seq){
+        Result draft=primary(seq);
+        if(second==null || draft.accepted || draft.text.isEmpty())return draft;
+        int i=Arrays.asList(labels).indexOf(draft.text);
+        if((draft.score+1)*.5f<reviewLimits[i])return draft;
+        return compare(draft,second.primary(seq),reviewLimits[i]);
+    }
+
+    private Result primary(float[] seq){
         float[] x=new float[T*D];
         for(int i=0;i<x.length;i++)x[i]=(seq[i]-mean[i%D])*scale[i%D];
         for(int l=0;l<RATES.length;l++){

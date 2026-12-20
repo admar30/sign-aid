@@ -18,12 +18,19 @@ def vocabulary(name):
     return json.loads((ROOT/"tools"/"connected-vocabulary.json").read_text())[name]
 
 
-def dataset(task,part,sources):
+def dataset(task,part,sources,extra=None):
     labels=vocabulary(task)
     classes={k:i for i,k in enumerate(labels)}
     data=[]; examples=[]; domains=[]
-    for src in sources:
+    if extra and part!="train":
+        raise ValueError("Supplementary examples are training only")
+    for src in sources+([extra] if extra else []):
         x,rows=get(src,"spell" if task=="lexicon" else "phrases",part)
+        if extra and task=="lexicon" and src=="news":
+            blocked=set(json.loads((OUT/"skip-negative.json").read_text()))
+            keep=[i for i,(k,t,_) in enumerate(rows) if t or k not in blocked]
+            x=x[keep]
+            rows=[rows[i] for i in keep]
         data.append(x)
         domains.extend([src]*len(rows))
         examples.extend(rows)
@@ -124,7 +131,7 @@ def train(args):
     spelling=args.task=="lexicon"
     labels=vocabulary(args.task)
     sources=["daily","news"] if args.news else ["daily"]
-    a,t,strings,_=dataset(args.task,"train",sources)
+    a,t,strings,_=dataset(args.task,"train",sources,args.extra)
     val,gold,_,ds=dataset(args.task,"dev",sources)
     aux=encode_aux(strings,spelling)
     # Class zero includes both near misses and other phrases. Oversample the positive
@@ -137,6 +144,9 @@ def train(args):
     w/=w.sum()
     chunks=max(1,round(len(negative)/(900 if spelling else 3750)))
     per=2100 if spelling else 5850
+    if args.recall:
+        chunks=max(1,round(len(negative)/(900 if spelling else 2000)))
+        per=3300 if spelling else 6200
     if args.epochs<chunks:
         raise ValueError('Training must include all comparison examples')
     x=torch.from_numpy(a).to(device)
@@ -198,6 +208,13 @@ def train(args):
                 score,pick=select(gold,p)
             print(epoch+1,round(time.perf_counter()-start,1),"top",int(((gold==p.argmax(1))&(gold>0)).sum()),
                   "selected",pick,"at .5",stats(gold,p,.5),flush=True)
+            if args.recall:
+                # This network can only confirm another model. Give more weight to
+                # correct label rankings on rare phrases than to common repeats.
+                win=p.argmax(1)
+                correct=(win==gold)&(gold>0)
+                score=(sum(correct)+2*len(set(gold[correct]))-
+                       .06*sum((win!=gold)&(win>0)&(p.max(1)>.65)))
             if score>=best and epoch+1>=chunks:
                 best=score
                 state=dict(net={k:v.detach().cpu().clone() for k,v in net.state_dict().items() if not k.startswith("aux.")},
@@ -215,11 +232,13 @@ if __name__=="__main__":
     p.add_argument("task",choices=["phrases","lexicon"])
     p.add_argument("name")
     p.add_argument("--news",action="store_true")
+    p.add_argument("--extra",choices=("aligned","extended"))
     p.add_argument("--device",default="cpu")
     p.add_argument("--seed",default=312,type=int)
     p.add_argument("--epochs",type=int,default=48)
     p.add_argument("--threads",type=int,default=4)
     p.add_argument("--stress",action="store_true")
+    p.add_argument("--recall",action="store_true")
     p.add_argument("--hard",type=int,default=0)
     p.add_argument("--aux",type=float,default=1.5)
     p.add_argument("--mirror",action="store_true")

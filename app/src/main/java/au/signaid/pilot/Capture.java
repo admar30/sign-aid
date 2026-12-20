@@ -314,7 +314,7 @@ public final class Capture extends ComponentActivity {
             List<float[]> snapshot=new ArrayList<>(frames);
             Connected model=sequenceModel;
             worker.execute(()->{
-                Connected.Result r=model.predict(snapshot);
+                Connected.Result r=model.predict(snapshot,false);
                 ui.post(()->{
                     if(g==generation && armed)partial.setText(r.accepted?"Draft · "+r.text:"Reading movement…");
                 });
@@ -362,6 +362,17 @@ public final class Capture extends ComponentActivity {
         LinearLayout p=screen("No confident match");
         Ui.body(p,"Nothing has been added. Try again or enter your own wording.");
         Ui.primary(p,"Try again",this::preview);
+        if(result.possible){
+            Ui.other(p,"Check a possible match",()->{
+                LinearLayout check=screen("Possible match");
+                String text=mode==Mode.SPELL?result.text:Wording.sentence(result.text);
+                Ui.body(check,"Both models suggested this wording, but it may be wrong. Check it before adding it to your draft.");
+                Ui.text(Ui.card(check,Ui.MINT),text,25,Ui.INK,true,8);
+                Ui.primary(check,"Use this wording for review",()->review(join(text),true));
+                Ui.other(check,"Back without adding",()->reviewConnected(result));
+                Ui.other(check,"Discard and close",this::finish);
+            });
+        }
         Ui.other(p,"Type instead",()->edit(prefix));
         Ui.other(p,"Choose manually from the full list",()->{
             LinearLayout list=screen("Choose your own text");

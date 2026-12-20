@@ -49,7 +49,7 @@ def read_model(path,task):
     return labels,dict(zip(labels,map(float,cuts))),predict
 
 
-def assess(path,task,source,part,replay=None):
+def assess(path,task,source,part,replay=None,extra=None):
     labels,cut,predict=read_model(path,task)
     data,y,strings,_=dataset("phrases" if task=="phrases" else "lexicon",part,[source])
     gold=strings if task=="spell" else [labels[i] for i in y]
@@ -65,6 +65,8 @@ def assess(path,task,source,part,replay=None):
     if task=="spell":
         score["exact_edits_characters"]=errors(gold,pred)
         seen={t for src in ("daily","news") for _,t,_ in get(src,"spell","train")[1] if t}
+        if extra:
+            seen.update(t for _,t,_ in get(extra,"spell","train")[1] if t)
         unseen=[(t,s) for t,(s,_) in zip(gold,pred) if t and t not in seen]
         score["unseen_exact_total"]=[sum(t==s for t,s in unseen),len(unseen)]
     if replay:

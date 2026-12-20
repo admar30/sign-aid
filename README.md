@@ -1,8 +1,8 @@
 # Sign Aid
 
-**Private research build 0.5.0-pilot · Android 9+ on ARM64 · Release on hold**
+**Private research build 0.6.0-pilot · Android 9+ on ARM64 · Release on hold**
 
-Sign Aid recognises 3,215 individual Auslan labels. You can now sign a paced sequence, correct each part, try optional English sentence suggestions and spell letter by letter. The two connected modes use a fixed list of 34 phrases and 88 spellings. On archived clips they correctly offered 11 of 59 listed phrases and 13 of 22 listed spellings. Nine phrase hits came from the same expression. These modes cannot reliably translate conversation or arbitrary names. Read the [0.5 evaluation](dev-docs/signer-audit.md) and [mode guide](dev-docs/connected-signing.md) before using them.
+Sign Aid recognises 3,215 individual Auslan labels. You can now sign a paced sequence, correct each part, try optional English sentence suggestions and spell letter by letter. The two connected modes use a fixed list of 34 phrases and 88 spellings. After a decline, two models may agree on wording you can inspect with **Check a possible match**. That option produced 11 correct and two incorrect extra matches in archive testing. All three extra correct phrase matches were the same expression. These modes cannot reliably translate conversation or arbitrary names. Read the [0.6 evaluation](dev-docs/banz-evaluation.md) and [mode guide](dev-docs/connected-signing.md) before using them.
 
 After review you can share English with the Google Translate Android app, or use the optional Sign Aid keyboard to insert it there. Google controls the receiving app, supported languages and subsequent translation.
 

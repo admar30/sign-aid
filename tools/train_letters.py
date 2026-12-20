@@ -35,7 +35,7 @@ def train(args):
     torch.manual_seed(args.seed)
     device=args.device
     sources=["daily","news"] if args.news else ["daily"]
-    a,_,text,_=dataset("lexicon","train",sources)
+    a,_,text,_=dataset("lexicon","train",sources,args.extra)
     val,_,gold,_=dataset("lexicon","dev",sources)
     lengths=torch.tensor([len(s) for s in text])
     y=torch.zeros((len(a),20),dtype=torch.long)
@@ -105,6 +105,7 @@ if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("name")
     p.add_argument("--news",action="store_true")
+    p.add_argument("--extra",choices=("aligned","extended"))
     p.add_argument("--device",default="cpu")
     p.add_argument("--seed",default=312,type=int)
     p.add_argument("--epochs",type=int,default=110)

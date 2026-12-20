@@ -381,6 +381,53 @@ public class TranslateTest {
         assertNull(find(panel,INSERT));
     }
 
+    @Test public void checkingPossiblePhraseCannotSendAndBackRemovesIt() throws Exception {
+        View screen=openReview(new Intent(app,Capture.class));
+        click(screen,"Connected phrase");
+        awaitReady(screen);
+        activity.get().reviewConnected(Connected.compare(
+            new Connected.Result("well our time is up",.91f,.93f),
+            new Connected.Result("well our time is up",.94f,.99f),.90f));
+        assertNull(find(screen,"Share English with Google Translate"));
+        click(screen,"Check a possible match");
+        assertNull(find(screen,"Share English with Google Translate"));
+        click(screen,"Back without adding");
+        assertNull(find(screen,"Use this wording for review"));
+        assertNull(find(screen,"Share English with Google Translate"));
+        assertNull(nextLaunch());
+        click(screen,"Check a possible match");
+        click(screen,"Use this wording for review");
+        assertNull(nextLaunch());
+        click(screen,"Share English with Google Translate");
+        Intent sent=nextLaunch();
+        assertEquals(TRANSLATE,sent.getPackage());
+        assertEquals("Well our time is up.",sent.getStringExtra(Intent.EXTRA_TEXT));
+        assertNull(nextLaunch());
+    }
+
+    @Test public void optionalSpellingNeedsSeparateApprovalAndInsertion() throws Exception {
+        View screen=openReview(startFromKeyboard());
+        click(screen,"Continuous fingerspelling");
+        awaitReady(screen);
+        activity.get().reviewConnected(Connected.compare(
+            new Connected.Result("MILK",.78f,.9303f),
+            new Connected.Result("MILK",.91f,.85f),.8033f));
+        click(screen,"Check a possible match");
+        assertNull(find(screen,"Approve and return to keyboard"));
+        assertEquals(0,editor.writes);
+        click(screen,"Use this wording for review");
+        assertEquals(0,editor.writes);
+        click(screen,"Approve and return to keyboard");
+        activity.close();
+        activity=null;
+        focus();
+        assertEquals(0,editor.writes);
+        click(panel,INSERT);
+        assertEquals("MILK",editor.written);
+        assertEquals(1,editor.writes);
+        assertNull(nextLaunch());
+    }
+
     @Test public void acceptedSpellingStillNeedsReviewAndInsert() throws Exception {
         View screen=openReview(startFromKeyboard());
         click(screen,"Continuous fingerspelling");
