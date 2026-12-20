@@ -39,9 +39,9 @@ The pilot hands approved English to the [Google Translate Android app](https://p
 
 | Build and APK digest | Device and Android version | Translate version and UI language | Keyboard | Share | Cancellation and wrong field | Date and notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| 0.4.0-pilot · [digest](../dist/SignAid-pilot.apk.sha256) | Awaiting device | Unknown | Untested | Untested | Untested on hardware | No live result yet |
+| 0.5.0-pilot · [digest](../dist/SignAid-pilot.apk.sha256) | Awaiting device | Unknown | Untested | Untested | Untested on hardware | No live result yet |
 
-In 0.4, repeat the checks for all inputs, including a corrected missing letter, repeated letters, a declined phrase, a manually selected expression and a sentence containing negation. Confirm that provisional words never appear in Translate before approval. See [connected signing results](../dev-docs/connected-signing.md). The feedback form still scores only One sign. Keep the experimental inputs out of participant recruitment.
+In 0.5, repeat the checks for all inputs, including a corrected missing letter, repeated letters, a declined phrase, a manually selected expression and a sentence containing negation. Confirm that provisional words never appear in Translate before approval. See [connected signing results](../dev-docs/signer-audit.md). The feedback form still scores only One sign. Keep the experimental inputs out of participant recruitment.
 
 ## Phone check
 

@@ -18,16 +18,18 @@ public final class ValidateConnected {
             }
             System.out.println("96 synthetic landmark comparisons passed");
         }
+        File dir=new File(args.length==0?".local":args[0]);
+        String[] splits=args.length<2?new String[]{"dev","test"}:Arrays.copyOfRange(args,1,args.length);
         for(String name:new String[]{"phrases","lexicon","spell"}){
             Connected model;
-            try(InputStream in=new FileInputStream(".local/"+name+".bin")){
+            try(InputStream in=new FileInputStream(new File(dir,name+".bin"))){
                 model=new Connected(in,name.equals("spell"));
             }
-            for(String split:new String[]{"dev","test"}){
+            for(String split:splits){
                 int n=0,hit=0,bad=0,falsePositive=0,supported=0;
                 float max=0;
                 try(DataInputStream in=new DataInputStream(new BufferedInputStream(
-                        new FileInputStream(".local/"+name+"-"+split+".raw")))){
+                        new FileInputStream(new File(dir,name+"-"+split+".raw"))))){
                     while(in.available()>0){
                         float[] x=new float[Connected.T*Connected.D];
                         for(int i=0;i<x.length;i++)x[i]=in.readFloat();
@@ -42,7 +44,7 @@ public final class ValidateConnected {
                             if(target.isEmpty())falsePositive++;
                         }
                         max=Math.max(max,Math.abs(score-result.score));
-                        if(!result.text.equals(expected) || result.accepted!=(!expected.isEmpty() && score>=model.cutoff))
+                        if(!result.text.equals(expected) || result.accepted!=(!expected.isEmpty() && score>=model.threshold(expected)))
                             throw new IOException("Output disagreement on "+name+" "+split+" row "+n);
                     }
                 }

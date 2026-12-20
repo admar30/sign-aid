@@ -11,7 +11,7 @@ final class Connected {
     final boolean spelling;
     final String[] labels;
     final float cutoff;
-    private final float[] mean, scale, head, bias;
+    private final float[] mean, scale, head, bias, cutoffs;
     private final float[][] kernels=new float[5][], offsets=new float[5][];
 
     static final class Result {
@@ -27,7 +27,9 @@ final class Connected {
 
     Connected(InputStream source,boolean spell) throws IOException {
         DataInputStream in=new DataInputStream(new BufferedInputStream(source));
-        if(in.readInt()!=0x534c5401 || in.readInt()!=(spell?1:0))
+        int format=in.readInt();
+        boolean perLabel=format==0x534c5402;
+        if((format!=0x534c5401 && !perLabel) || (spell && perLabel) || in.readInt()!=(spell?1:0))
             throw new IOException("Unexpected sequence model");
         spelling=spell;
         int count=in.readInt();
@@ -51,7 +53,20 @@ final class Connected {
         }
         head=read(in,count*(spell?H:2*H));
         bias=read(in,count);
+        if(perLabel){
+            cutoffs=read(in,count);
+            if(cutoffs[0]!=cutoff)throw new IOException("Mismatched default threshold");
+            for(float c:cutoffs)if(!(c>0 && c<=1))throw new IOException("Invalid label threshold");
+        }else{
+            cutoffs=new float[count];
+            Arrays.fill(cutoffs,cutoff);
+        }
         if(in.read()!=-1)throw new IOException("Extra model data");
+    }
+
+    float threshold(String label){
+        int index=Arrays.asList(labels).indexOf(label);
+        return index<0?cutoff:cutoffs[index];
     }
 
     private static float[] read(DataInputStream in,int size)throws IOException{
@@ -156,7 +171,7 @@ final class Connected {
             float den=0;
             for(float v:scores)den+=Math.exp(v-scores[best]);
             float confidence=1/den;
-            if(!spelling)return new Result(labels[best],confidence,cutoff);
+            if(!spelling)return new Result(labels[best],confidence,cutoffs[best]);
             // CTC collapses consecutive repeats. A blank separates doubled letters.
             if(best!=previous){
                 if(previous!=0)weakest=Math.min(weakest,peak);

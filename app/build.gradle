@@ -66,10 +66,10 @@ android {
         applicationId 'au.signaid.pilot'
         minSdk 28
         targetSdk 35
-        versionCode 4
-        versionName '0.4.0-pilot'
-        buildConfigField 'String', 'PHRASE_MODEL', '"ab9460cf3a3d16c57c329b96339bac305400197e02a58baba04267f7e9cb305c"'
-        buildConfigField 'String', 'SPELL_MODEL', '"a502c82977250e63a3878c50fd8b2a45d615d1172fd4fdc9d1a3288eaa43269f"'
+        versionCode 5
+        versionName '0.5.0-pilot'
+        buildConfigField 'String', 'PHRASE_MODEL', '"4f89a60c620d9afaeb2ebc861fb10bc13aabe0ffe5175ae6a4f0852903c9000b"'
+        buildConfigField 'String', 'SPELL_MODEL', '"b6f8edb82fe7a7bf5fc67e4930b0ec2a4446985659833d11780fd65ea17ddba9"'
         buildConfigField 'String', 'SIGN_MODEL', '"6981e2cb460dc62fb1feb3bec500358aaf71179aa3781b8b4968d3713d3ebfc9"'
         ndk { abiFilters 'arm64-v8a' }
     }

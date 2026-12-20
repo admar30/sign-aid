@@ -18,12 +18,24 @@ public class ConnectedTest {
     @Test public void modelsArePinnedAndRejectEmptyFrames()throws Exception{
         Connected p=model("phrases",false,BuildConfig.PHRASE_MODEL);
         Connected s=model("lexicon",false,BuildConfig.SPELL_MODEL);
+        assertEquals(35,p.labels.length);
         assertTrue(Arrays.asList(p.labels).contains("see you next time"));
+        assertEquals(.9947f,p.threshold("see you next time"),1e-6f);
+        assertEquals(.93f,p.threshold("thanks for watching"),1e-6f);
+        assertEquals(.93f,p.threshold("well our time is up"),1e-6f);
+        assertEquals(.9303f,s.threshold("EGG"),1e-6f);
         assertEquals(89,s.labels.length);
         assertTrue(Arrays.asList(s.labels).contains("EGG"));
         assertFalse(s.predict(Collections.emptyList()).accepted);
         assertFalse(p.predict(Collections.emptyList()).accepted);
     }
+    @Test public void damagedThresholdTableCannotLoad()throws Exception{
+        byte[] data=java.nio.file.Files.readAllBytes(new File("src/main/assets/phrases.bin").toPath());
+        assertThrows(IOException.class,()->new Connected(new ByteArrayInputStream(data,0,data.length-4),false));
+        java.nio.ByteBuffer.wrap(data).putFloat(data.length-4,Float.NaN);
+        assertThrows(IOException.class,()->new Connected(new ByteArrayInputStream(data),false));
+    }
+
     @Test public void inputUsesFacialGeometryIndependentOfCameraScale(){
         float[] xy=new float[98];
         xy[2]=160;xy[4]=60;

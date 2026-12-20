@@ -1,4 +1,6 @@
-# Connected signing and spelling in Sign Aid 0.4
+# Connected signing and spelling in Sign Aid
+
+**Use the [0.5 signer audit and new results](signer-audit.md) for the current build.** The 0.4 training reader often selected another person in multi-person clips. The controls below are still current. All connected metrics and training instructions on this page are historical.
 
 21 December 2026 · Private Android pilot · Keep recruitment and publication on hold
 
@@ -13,7 +15,7 @@ Start a review or select Sign Aid in an empty English source field in Google Tra
 
 After a rejection, retry, type or select manually from an alphabetical list. Manual selections and corrections never count as accurate recognition. The two research modes have extremely low coverage. Do not use them to communicate important information.
 
-## What the measurements mean
+## Historical 0.4 results on the incorrect tracks
 
 The test below uses pre-recorded poses and the Java inference engine. It excludes live camera tracking, the provisional preview and real phone latency. A supported example has an exact reference in the candidate list. Other examples check whether the model declines.
 
@@ -23,7 +25,7 @@ The test below uses pre-recorded poses and the Java inference engine. It exclude
 | Spelled words | 16 | 98 | 1 | 0 | 113 |
 | Unrestricted letter sequence experiment | 24 | 90 | 0 | 0 | 114 |
 
-Only “hello” and “SALLY” passed the confidence checks correctly on those test clips. The sparse output provides no credible estimate of accuracy on new signers. Removing the acceptance thresholds gave 8 correct and 103 wrong nonblank phrase outputs, and 1 correct and 28 wrong nonblank spelling outputs. A trial showing lower-confidence alternatives also gave poor results. It was removed. The unrestricted connectionist temporal classification (CTC) network is excluded from the APK. Its decoder and training experiment remain reproducible. Experiments informed feature selection, so use fresh recordings for independent release evaluation.
+Only “hello” and “SALLY” passed the confidence checks correctly on those test clips. The sparse output provides no credible estimate of accuracy on new signers. Removing the acceptance thresholds gave 8 correct and 103 wrong nonblank phrase outputs, and 1 correct and 28 wrong nonblank spelling outputs. A trial showing lower-confidence alternatives also gave poor results. It was removed. The unrestricted connectionist temporal classification (CTC) network is excluded from the APK. Use revision `d9fb6c2` for that historical experiment. Experiments informed feature selection, so use fresh recordings for independent release evaluation.
 
 ### Paced replay
 
@@ -48,7 +50,7 @@ The translation workbook assigns a single split to each clip. The spelling annot
 - The inputs are resampled to 48 frames with 106 values each, including eight facial measures covering brows, nose, lips, chin and head tilt. Five temporal layers learn from changes over time. The trained networks pool movement into a whole-utterance classification or emit CTC scores. The development sets selected checkpoints and thresholds of 0.95 for expressions and 0.50 for the spelling list. These scores are uncalibrated.
 - The Java and Python implementations agreed on all final output labels and acceptances. Maximum score difference was below 0.000001. Ninety-six generated coordinate tests checked feature mapping. Live MediaPipe and the archive's pose detector may differ considerably.
 
-## Reproduce locally
+## Reproduce the historical build at d9fb6c2
 
 Use the [0.3 environment and existing raw validation, studio and ITW files](recognition-audit.md#reproduction). Put the [Communication workbook](https://docs.google.com/spreadsheets/d/1a9pWPdRNbOTdK905Ad66tOLlOVNpXhWu/edit) at `.local/daily.xlsx`, [spelling workbook](https://drive.google.com/file/d/17pxQVKvQqbChe4s05Ni74fzGsEMhCLmP/view) at `.local/spelling.xlsx` and [pose ZIP](https://drive.google.com/file/d/1K3SYjceVJga_3DETUrF-s3bBXz-J7KWq/view) at `.local/communication.zip`. Keep training files in local ignored storage. Use trusted local checkpoints only.
 

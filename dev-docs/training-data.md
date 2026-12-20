@@ -4,6 +4,8 @@
 
 **The public data supports starting research. A release needs fresh phone recordings.** The best directly accessible sentence resource I found has 25,110 annotation rows. In its everyday-language subset, two signer IDs account for 12,953 of 14,041 clips. Standard test scores cannot tell us how reliably a new customer will be understood.
 
+The [0.5 training audit](signer-audit.md) describes how the pilot used both Auslan-Daily pose archives, how the signer reader changed and what was withheld.
+
 ## What was checked
 
 After the [initial experiment](pilot-results.md), the [expanded model](expanded-model.md) used the full MM-WLAuslan camera 3 training partition. The annotation audit below records the earlier feasibility stage.

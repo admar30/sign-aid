@@ -335,7 +335,8 @@ public class TranslateTest {
         click(screen,"Connected phrase");
         awaitReady(screen);
         assertNotNull(find(screen,"See phrase list"));
-        activity.get().reviewConnected(new Connected.Result("i know",.4f,.95f));
+        Connected model=Library.connected(app,false);
+        activity.get().reviewConnected(new Connected.Result("i know",Math.nextDown(model.cutoff),model.cutoff));
         assertNull(find(screen,"Share English with Google Translate"));
         assertNull(find(screen,"Thank you."));
         click(screen,"Choose manually from the full list");
@@ -347,12 +348,46 @@ public class TranslateTest {
         assertEquals("Thank you.",sent.getStringExtra(Intent.EXTRA_TEXT));
     }
 
+    @Test public void acceptedPhraseStaysLocalUntilExplicitShare() throws Exception {
+        View screen=openReview(new Intent(app,Capture.class));
+        click(screen,"Connected phrase");
+        awaitReady(screen);
+        Connected model=Library.connected(app,false);
+        assertTrue(java.util.Arrays.asList(model.labels).contains("see you next time"));
+        activity.get().reviewConnected(new Connected.Result("see you next time",model.cutoff,model.cutoff));
+        assertNull(nextLaunch());
+        click(screen,"Share English with Google Translate");
+        Intent sent=nextLaunch();
+        assertEquals(Intent.ACTION_SEND,sent.getAction());
+        assertEquals("text/plain",sent.getType());
+        assertEquals(TRANSLATE,sent.getPackage());
+        assertEquals("See you next time.",sent.getStringExtra(Intent.EXTRA_TEXT));
+        assertNull(nextLaunch());
+    }
+
+    @Test public void declinedSpellingNeverReachesKeyboard() throws Exception {
+        View screen=openReview(startFromKeyboard());
+        click(screen,"Continuous fingerspelling");
+        awaitReady(screen);
+        Connected model=Library.connected(app,true);
+        activity.get().reviewConnected(new Connected.Result("EGG",Math.nextDown(model.cutoff),model.cutoff));
+        assertNotNull(find(screen,"Choose manually from the full list"));
+        assertNull(find(screen,"Approve and return to keyboard"));
+        assertNull(nextLaunch());
+        activity.close();
+        activity=null;
+        focus();
+        assertEquals(0,editor.writes);
+        assertNull(find(panel,INSERT));
+    }
+
     @Test public void acceptedSpellingStillNeedsReviewAndInsert() throws Exception {
         View screen=openReview(startFromKeyboard());
         click(screen,"Continuous fingerspelling");
         awaitReady(screen);
         assertNotNull(find(screen,"See spelling list"));
-        activity.get().reviewConnected(new Connected.Result("EGG",.8f,.5f));
+        Connected model=Library.connected(app,true);
+        activity.get().reviewConnected(new Connected.Result("EGG",model.cutoff,model.cutoff));
         assertNull(nextLaunch());
         assertEquals(0,editor.writes);
         click(screen,"Approve and return to keyboard");

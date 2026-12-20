@@ -105,7 +105,7 @@ public final class Capture extends ComponentActivity {
             }else extra=null;
         }catch(IOException error){extra=null;Ui.body(p,"Personal letters unavailable. You can type corrections.");}
         if(connected()){
-            Ui.body(p,mode==Mode.SPELL?"Research preview. Only 1 of 16 listed spelling attempts succeeded in archive testing. Try Letter by letter for corrections.":"Research preview. Only 1 of 58 listed attempts succeeded in archive testing. Try Paced sentence for corrections.");
+            Ui.body(p,mode==Mode.SPELL?"Research preview. Only words on the spelling list can be recognised. Check every letter. For other names, try Letter by letter.":"Research preview. Sign one listed phrase. Other phrases can be missed or mistaken for a listed one. Check the meaning before sharing.");
             Ui.other(p,mode==Mode.SPELL?"See spelling list":"See phrase list",()->new android.app.AlertDialog.Builder(this)
                     .setTitle(mode.title).setMessage(String.join("  ·  ",Arrays.copyOfRange(sequenceModel.labels,1,sequenceModel.labels.length)))
                     .setPositiveButton("Close",null).show());

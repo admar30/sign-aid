@@ -1,4 +1,4 @@
-"""Read the Auslan-Daily Communication pose ZIP and labels into a local training cache.
+"""Read the Auslan-Daily Communication and News pose ZIPs and labels into a local training cache.
 Only literal pickle tokens are examined. No object from the archive is loaded or executed.
 """
 from pathlib import Path
@@ -36,24 +36,66 @@ def annotations():
     return daily,fs
 
 
-def records(payload):
-    with ZipFile(BytesIO(payload)) as f:
-        key = None
-        with f.open("archive/data.pkl") as src:
-            for op,v,_ in pickletools.genops(src):
-                if op.name!="BINUNICODE":
-                    continue
-                if len(v)<64 and re.fullmatch(r"video_\d+_\d+",v):
-                    key=v
-                elif key and len(v)>=3264:
+def records(payload, audit=None):
+    """Follow the Signer -> KPS path, including strings referenced through the pickle memo.
+
+    The archive can place another track first. Never assume the first array is the signer.
+    Read only literal strings, memo indices and numeric buffers from this specific format.
+    """
+    pattern=re.compile(r"(?:video_\d+|\d+_\d+_\d+|EA\d+|\d+)_\d+(?:_\d+)?")
+    key=None
+    memo={}
+    literal=None
+    state=""
+    track=0
+    emitted=False
+    with ZipFile(BytesIO(payload)) as f, f.open("archive/data.pkl") as src:
+        for op,v,_ in pickletools.genops(src):
+            if op.name in ("BINPUT","LONG_BINPUT"):
+                if literal is not None:
+                    memo[v]=literal
+                literal=None
+                continue
+            literal=None
+            if op.name=="BINUNICODE":
+                if len(v)<128:
+                    literal=v
+                    if pattern.fullmatch(v):
+                        key=v
+                        track=0
+                        emitted=False
+                        state=""
+                        continue
+                elif state=="points":
+                    state=""
+                    if key is None or emitted:
+                        raise ValueError("Unexpected signer array")
                     raw=v.encode("latin1")
                     if len(raw)%3264:
                         raise ValueError("Unexpected keypoint record for "+key)
                     xy=np.frombuffer(raw,"<f8").reshape(-1,136,3)[:,:,:2].astype("f")
                     if not np.isfinite(xy).all():
                         raise ValueError(key)
+                    if audit is not None:
+                        audit[key]=track
+                    emitted=True
                     yield key,xy
-                    key=None
+                    continue
+                else:
+                    continue
+            elif op.name in ("BINGET","LONG_BINGET"):
+                v=memo.get(v)
+            else:
+                continue
+            if state=="signer" and v!="KPS":
+                state=""
+            if v=="Signer":
+                state="signer"
+            elif v=="KPS":
+                track+=1
+                state="points" if state=="signer" else ""
+            elif v=="BBOX":
+                state=""
 
 
 def features(xy):
@@ -106,35 +148,63 @@ def probe():
     np.concatenate((points,features(xy)),axis=1).astype(">f4").tofile(CACHE/"face-probe.raw")
 
 
-def main():
-    daily,fs=annotations()
-    archive=CACHE/"communication.zip"
+def news_annotations():
+    daily={r[2]:(r[3].lower().strip(" .!?"),r[4],r[5]) for r in rows(CACHE/"news.xlsx")
+           if r[4] in ("train","dev","test")}
+    fs=[(r[1].removesuffix("_signer.mp4"),int(float(r[2])),int(float(r[3])),
+         r[4].replace(" ",""),r[5]) for r in rows(CACHE/"spelling.xlsx")
+        if r[5] in ("train","dev","test") and not r[1].startswith("video_") and r[2] and r[3]]
+    # One release row (1710) omits the end frame. Don't guess a boundary.
+    if len(daily)!=11069 or len(fs)!=660:
+        raise ValueError("Unexpected News annotations")
+    return daily,fs
+
+
+def main(news=False):
+    import json
+    daily,fs=news_annotations() if news else annotations()
+    name="news" if news else "communication"
+    archive=CACHE/(name+".zip")
     if not archive.exists():
-        with (CACHE/"communication.partial").open("wb") as out:
-            for i in range(202):
-                with (CACHE/"daily"/f"{i}.part").open("rb") as part:
+        size=6889450742 if news else 4033271821
+        partial=archive.with_suffix(".partial")
+        with partial.open("wb") as out:
+            for i in range((size+19999999)//20000000):
+                with (CACHE/("news" if news else "daily")/f"{i}.part").open("rb") as part:
                     shutil.copyfileobj(part,out)
-            if out.tell()!=4033271821:
+            if out.tell()!=size:
                 raise ValueError("Incomplete archive")
-        (CACHE/"communication.partial").replace(archive)
+        partial.replace(archive)
     seen=set()
-    with ZipFile(archive) as source,ZipFile(CACHE/"daily-features.npz","w") as output:
+    audit={}
+    target=CACHE/("news-features.npz" if news else "daily-features.npz")
+    tmp=target.with_suffix(".partial")
+    with ZipFile(archive) as source,ZipFile(tmp,"w") as output:
         for i,item in enumerate(source.infolist()):
             if not item.filename.endswith(".pt"):
                 continue
-            for key,xy in records(source.read(item)):
+            for key,xy in records(source.read(item),audit):
                 if key in seen:
                     raise ValueError("Duplicate "+key)
                 seen.add(key)
                 if key in daily:
                     with output.open(key+".npy","w") as f:
                         np.lib.format.write_array(f,features(xy),allow_pickle=False)
-            if i%10==1:
-                print(i,len(seen),flush=True)
+            if i%5==1:
+                print(i,len(seen),len(seen & daily.keys()),Counter(audit.values()),flush=True)
     print("Covered",len(seen & daily.keys()),"missing",len(daily.keys()-seen))
     print("Spelling",Counter(s for k,_,_,_,s in fs if k in seen))
+    print("Tracks",Counter(audit.values()),"Spelling tracks",Counter(audit.get(k) for k,_,_,_,_ in fs))
+    if len(seen & daily.keys())<.95*len(daily):
+        raise ValueError("Insufficient coverage")
+    tmp.replace(target)
+    (CACHE/(name+"-tracks.json")).write_text(json.dumps(audit))
 
 
 if __name__=="__main__":
+    import argparse
+    p=argparse.ArgumentParser()
+    p.add_argument("--news",action="store_true")
+    args=p.parse_args()
     probe()
-    main()
+    main(args.news)
