@@ -509,19 +509,7 @@ public final class Capture extends ComponentActivity {
     }
     private void send(String value){
         if(approved || isFinishing())return;
-        if(session!=0){
-            approved=Pass.shared.approve(session,value,now());
-            if(approved){
-                long id=session;
-                new Handler(Looper.getMainLooper()).postDelayed(()->Pass.shared.cancel(id),60000);
-            }
-            if(!approved)Ui.note(this,"This field expired. Start again from Translate.");
-            finish();return;
-        }
-        Intent intent=new Intent(Intent.ACTION_SEND).setType("text/plain").setPackage(Pass.HOST)
-            .putExtra(Intent.EXTRA_TEXT,value);
-        try{startActivity(intent);finish();}
-        catch(ActivityNotFoundException|SecurityException ex){Ui.note(this,"This version of Translate cannot receive shared text. Try the Sign Aid keyboard.");}
+        approved=Handoff.send(this,session,value);
     }
     private void release(){
         generation++;armed=false;frames.clear();sparseFrames.clear();segments=null;words=null;partial=null;ui.removeCallbacksAndMessages(null);

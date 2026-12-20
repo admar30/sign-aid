@@ -36,7 +36,12 @@ def request(task,start,end):
     return raw
 
 
-def select(task,test=False):
+def select(task,test=False,live=False):
+    if live and test:raise ValueError("Live additions are training only")
+    used=set()
+    if live:
+        for manifest in ("jobs.json","held.json"):
+            used.update(r["source"] for r in json.loads((BASE/manifest).read_text()))
     size=FILES[task][1]
     tail=CACHE/(task+"6.tail")
     if not tail.exists():
@@ -69,7 +74,16 @@ def select(task,test=False):
     negatives=0
     for name,label in candidates:
         count=counts.get(label,0)
-        if test:
+        if live:
+            if name in used or not label:continue
+            if task=="trans":
+                if len(label.split())>8 or index[name].file_size>3000000:continue
+                if negatives>=80:continue
+            elif count>=4 or index[name].file_size>1500000 or len(label)<2:
+                continue
+            elif negatives>=240:continue
+            negatives+=1
+        elif test:
             supported=label in voc["phrases" if task=="trans" else "lexicon"]
             if not supported:
                 if negatives>=(60 if task=="trans" else 100):
@@ -113,13 +127,14 @@ def fetch(item):
 if __name__=="__main__":
     import sys
     test="--test" in sys.argv
-    jobs=[x for task in FILES for x in select(task,test)]
+    live="--live" in sys.argv
+    jobs=[x for task in FILES for x in select(task,test,live)]
     if test:
         trained=json.loads((BASE/"jobs.json").read_text())
         if {v["key"] for v in trained}&{v["key"] for v in jobs}:
             raise ValueError("Shared source clip")
     print(len(jobs),sum(i["compressed"] for i in jobs),max(i["compressed"] for i in jobs),flush=True)
-    (BASE/("held.json" if test else "jobs.json")).write_text(json.dumps(jobs))
+    (BASE/("live.json" if live else "held.json" if test else "jobs.json")).write_text(json.dumps(jobs))
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
         for i,_ in enumerate(pool.map(fetch,jobs)):
             if i%25==0: print(i,flush=True)

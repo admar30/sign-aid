@@ -161,6 +161,109 @@ public class TranslateTest {
         assertEquals(0,editor.writes);
     }
 
+    private void awaitButton(View root,String label)throws Exception{
+        long end=System.nanoTime()+3_000_000_000L;
+        while(find(root,label)==null && System.nanoTime()<end){
+            shadowOf(android.os.Looper.getMainLooper()).idle();
+            Thread.sleep(5);
+        }
+        assertNotNull(label,find(root,label));
+    }
+
+    @Test public void liveKeyboardFinalizesThenInsertsOnce()throws Exception{
+        startKeyboard();
+        click(panel,"Sign-to-text");
+        Intent launch=nextLaunch();
+        assertEquals(new ComponentName(app,Live.class),launch.getComponent());
+        assertFalse(app.getPackageManager().getActivityInfo(launch.getComponent(),0).exported);
+        keyboard.onFinishInputView(true);
+        try(ActivityController<Live> flow=Robolectric.buildActivity(Live.class,launch).setup()){
+            Live screen=flow.get();
+            View root=screen.getWindow().getDecorView();
+            assertNotNull(find(root,"Next"));
+            // Render the real camera controls without opening hardware.
+            screen.renderCamera();
+            click(root,"Minimize");click(root,"Expand");
+            screen.display(new LiveTurns.Update("Signing","unfinished",false));
+            assertEquals(0,editor.writes);
+            assertNull(nextLaunch());
+            screen.display(new LiveTurns.Update("Added","me",true));
+            screen.display(new LiveTurns.Update("Added","busy",true));
+            click(root,"Re-sign");
+            screen.display(new LiveTurns.Update("Added","tired",true));
+            click(root,"I am tired.");
+            click(root,"✓ Done");
+            awaitButton(root,"Approve and return to keyboard");
+            assertEquals(0,editor.writes);
+            click(root,"Approve and return to keyboard");
+            assertTrue(screen.isFinishing());
+            assertNull(nextLaunch());
+        }
+        focus();
+        assertEquals(0,editor.writes);
+        Button insert=click(panel,INSERT);
+        insert.performClick();
+        assertEquals(1,editor.writes);
+        assertEquals("I am tired.",editor.written);
+    }
+
+    @Test public void liveStandaloneSupportsEditingBeforePlainTextShare()throws Exception{
+        try(ActivityController<Live> flow=Robolectric.buildActivity(Live.class).setup()){
+            Live screen=flow.get();
+            View root=screen.getWindow().getDecorView();
+            screen.renderCamera();
+            screen.display(new LiveTurns.Update("Added","Tea",true));
+            click(root,"Sign-to-text");
+            awaitButton(root,"Right");
+            for(String key:new String[]{"Left","Delete","e","Right","?","✓ Done"})click(root,key);
+            assertNull(nextLaunch());
+            click(root,"Share English with Google Translate");
+            Intent i=nextLaunch();
+            assertEquals(TRANSLATE,i.getPackage());
+            assertEquals(Intent.ACTION_SEND,i.getAction());
+            assertEquals("text/plain",i.getType());
+            assertEquals("Tea?",i.getStringExtra(Intent.EXTRA_TEXT));
+            assertNull(i.getData());
+            assertFalse(i.hasExtra(Intent.EXTRA_STREAM));
+        }
+    }
+
+    @Test public void liveAfterDeclineOrInterruptionCannotSendAnUnfinishedTurn()throws Exception{
+        startKeyboard();click(panel,"Sign-to-text");
+        Intent launch=nextLaunch();keyboard.onFinishInputView(true);
+        try(ActivityController<Live> flow=Robolectric.buildActivity(Live.class,launch).setup()){
+            Live screen=flow.get();
+            View root=screen.getWindow().getDecorView();
+            screen.renderCamera();
+            screen.display(new LiveTurns.Update("Signing","guess",false));
+            screen.display(new LiveTurns.Update("Missed","",true));
+            assertNull(find(root,"Approve and return to keyboard"));
+            assertNotNull(find(root,"Re-sign"));
+            assertNull(find(root,"Skip this turn and review"));
+            flow.pause();
+            assertTrue(screen.isFinishing());
+        }
+        focus();assertNull(find(panel,INSERT));assertEquals(0,editor.writes);
+    }
+
+    @Test public void liveKeyboardWordCompletionIsOptionalAndLocal(){
+        android.widget.LinearLayout row=Ui.stack(app);
+        String[] result={null};
+        TouchEditor editor=new TouchEditor(row,"I need te",200,t->result[0]=t,t->fail());
+        editor.vocabulary(new String[]{"Tea","Team","Tennis","Test"});
+        assertNull(result[0]);
+        click(row,"tea");
+        assertNull(result[0]);
+        click(row,"✓ Done");
+        assertEquals("I need tea",result[0]);
+        assertNull(nextLaunch());
+    }
+
+    @Test public void liveModelsLoadOnlyWithExpectedRoutes()throws Exception{
+        assertArrayEquals(new String[]{"","sign","spell"},Library.live(app).labels);
+        assertNotNull(Library.reader(app));
+    }
+
     @Test public void standaloneSharesOnlyApprovedPlainTextToTranslate() throws Exception {
         View screen = draft(new Intent(app,Capture.class));
         click(screen,"Share English with Google Translate");

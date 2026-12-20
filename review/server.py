@@ -263,7 +263,7 @@ def main():
         if not args.apk.is_file():
             p.error("Build the pilot first and copy it to dist/SignAid-pilot.apk")
         with zipfile.ZipFile(args.apk) as package:
-            for asset in (MODEL, MODEL.with_name("phrases.bin"), MODEL.with_name("lexicon.bin")):
+            for asset in (MODEL, MODEL.with_name("phrases.bin"), MODEL.with_name("lexicon.bin"), MODEL.with_name("live.bin")):
                 name = "assets/" + asset.name
                 if name not in package.namelist() or package.read(name) != asset.read_bytes():
                     p.error("Model mismatch. Rebuild the APK for this portal.")

@@ -76,19 +76,21 @@ public final class SignKeyboard extends InputMethodService {
             clock.postDelayed(expiry,60000);
         }else{
             Ui.body(panel,"Confirm this is the empty English source field. Other fields aren’t supported.");
-            Ui.primary(panel,"Use camera for Auslan",()->{
-                String fresh=field();
-                if(!key.equals(fresh)){refresh();return;}
-                long token=Pass.shared.start(key,SystemClock.elapsedRealtime());
-                try{
-                    startActivity(new Intent(this,Capture.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                        .putExtra("session",token));
-                }catch(RuntimeException e){
-                    Pass.shared.reset();Ui.note(this,"Camera screen unavailable. Open Sign Aid from your apps.");
-                }
-            });
+            Ui.primary(panel,"Sign-to-text",()->openCamera(key,Live.class));
+            Ui.other(panel,"Use camera for Auslan",()->openCamera(key,Capture.class));
         }
         Ui.other(panel,"Switch keyboard",()->{Pass.shared.reset();Ui.switcher(this);});
+    }
+    private void openCamera(String key,Class<?> activity){
+        String fresh=field();
+        if(!key.equals(fresh)){refresh();return;}
+        long token=Pass.shared.start(key,SystemClock.elapsedRealtime());
+        try{
+            startActivity(new Intent(this,activity).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                .putExtra("session",token));
+        }catch(RuntimeException e){
+            Pass.shared.reset();Ui.note(this,"Camera screen unavailable. Open Sign Aid from your apps.");
+        }
     }
     private void insert(String shown) {
         String value=Pass.shared.consume(field(),SystemClock.elapsedRealtime(),shown);

@@ -1,12 +1,12 @@
 # Sign Aid system requirements
 
-Version 0.1 | 20 December 2026 | Proposed Android research pilot
+Version 0.7 | 21 December 2026 | Android research pilot
 
 [Feasibility](feasibility.md) · [Training data](training-data.md) · [Acceptance tests](#acceptance-tests)
 
 ## Purpose and scope
 
-**Implementation status** · [0.6](banz-evaluation.md) adds an optional second check to the [0.5 models](signer-audit.md). A possible match must remain hidden until requested and require explicit selection before normal review. Backing out leaves the existing draft unchanged. The [isolated model](recognition-audit.md), [paced signs and letters](connected-signing.md) and optional English wording remain available. Paced capture allows 20 seconds for ten separate signs. Connected phrase allows eight seconds and continuous fingerspelling allows six. Both use fixed lists and require review. The release tests, community-approved phrase meanings and native Google objective remain open.
+**Implementation status** · [0.7](live-signing.md) adds live sign-to-text, automatic choice of recogniser, front camera landmarks, in-place draft corrections and optional read-aloud. [0.6](banz-evaluation.md) adds an optional second check to the [0.5 models](signer-audit.md). A possible match must remain hidden until requested and require explicit selection before normal review. Backing out leaves the existing draft unchanged. The [isolated model](recognition-audit.md), [paced signs and letters](connected-signing.md) and optional English wording remain available. Paced capture allows 20 seconds for ten separate signs. Connected phrase allows eight seconds and continuous fingerspelling allows six. Both use fixed lists and require review. The release tests, community-approved phrase meanings and native Google objective remain open.
 
 An Auslan signer and a person who cannot sign should be able to exchange a short everyday request using a phone with Google Translate open. Either person can hold the phone. The signer must be able to review the English meaning before it leaves Sign Aid.
 
@@ -30,11 +30,18 @@ Passing the keyboard pilot cannot satisfy G-01 through G-03.
 
 1. Open Google Translate on Android. Select English as the source, choose the target language and tap the empty source field.
 2. Select the Sign Aid keyboard. Read the scope and privacy notice. The signer agrees to participate before the camera is opened.
-3. Choose the rear camera for another person or the front camera for self-signing. Check the preview, start capture, sign one request and stop.
+3. Select **Sign-to-text** and **Next**. Use the front camera, sign a short turn and move both hands out of view. Repeat for more turns. Tap **✓ Done** when ready. The guided camera still offers a rear camera, manual start and stop, and a choice of modes.
 4. Review the English draft on the phone. When the other person holds it, turn the screen towards the signer. Either person can cancel. The signer can correct the text, retry or decline to share.
 5. Return to Google Translate. Verify the source field and tap **Insert into Google Translate**. The keyboard inserts the approved English once. The user can change the target language in Translate or switch back to their usual keyboard.
 
-If only English is wanted, stop at the review screen. No insertion is necessary.
+If only English is wanted, stop at the review screen. Tap a completed live message to expand it. Read aloud is optional and passes the displayed English to an installed speech engine using an offline voice.
+
+### Live acceptance checks
+
+- L1. The front camera shall start only with consent and camera permission. It shall display the signer’s mirrored preview and landmarks, accept one or two visible hands, and require no capture timer or mode picker. Check on an Android phone in both left- and right-dominant signing.
+- L2. Display provisional English locally. End once after at least 500 ms with hands out and the face in view, or on Done. Face loss, crowding and excessive duration require recovery. Rejected turns must offer correction, re-signing or explicit omission. Keep earlier turns intact.
+- L3. Provide a compact preview, optional wording suggestions, local typing with word completion, re-signing, message expansion and explicit read-aloud. Keep the 200-character handoff bound. Stop the camera on interruption and never send partial results.
+- L4. Apply T1 and T2 to both live and guided review. Compare accepted meanings, declines and incorrect suggestions separately by mode and signer. Keep live results out of isolated-sign scores. Routing accuracy alone cannot satisfy comprehension requirements.
 
 ## System boundary and interfaces
 

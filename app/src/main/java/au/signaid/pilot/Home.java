@@ -27,7 +27,12 @@ public final class Home extends Activity {
         Ui.title(page,"Sign a message");
         Ui.body(page,"Check the English before sharing. Sign Aid can miss signs or suggest the wrong words.");
         LinearLayout first=Ui.card(page,Ui.MINT);
-        Ui.tag(first,"01    CAMERA REVIEW");
+        Ui.tag(first,"01    LIVE CAMERA");
+        Ui.text(first,"Auslan to English",24,Ui.INK,true,8);
+        Ui.body(first,"Sign one short turn at a time. Move your hands out of view to finish each turn. Check the draft before sharing.");
+        Ui.primary(first,"Sign-to-text",()->startActivity(new Intent(this,Live.class)));
+        first=Ui.card(page,Ui.WHITE);
+        Ui.tag(first,"GUIDED REVIEW");
         Ui.text(first,"One sign or a short turn",24,Ui.INK,true,8);
         Ui.body(first,"Choose from 3,215 individual signs or try experimental phrases, paced sentences and fingerspelling. For the vocabulary study use one sign.");
         Ui.primary(first,"Start a review",()->launch(false,false));
@@ -57,7 +62,7 @@ public final class Home extends Activity {
             .setPositiveButton("Delete all",(d,w)->{Library.clear(this);recreate();}).setNegativeButton("Keep",null).show());
         Ui.body(page,"Independent research pilot  ·  "+BuildConfig.VERSION_NAME+"\nFor low-risk testing only. Keep using a qualified interpreter when needed.");
         Ui.other(page,"Data and credits",()->new AlertDialog.Builder(this).setTitle("How this works")
-            .setMessage("Video is processed in memory on this phone. No microphone, analytics or automatic uploads. Only teaching saves local motion examples and labels. Review feedback is separate.\n\nIndividual signs use MM-WLAuslan by Shen et al. (2024). Model under CC BY-NC-SA 4.0.\nhttps://uq-cvlab.github.io/MM-WLAuslan-Dataset/\nhttps://creativecommons.org/licenses/by-nc-sa/4.0/\n\nPhrase and spelling models use adapted Auslan-Daily Communication poses and labels by Shen et al. (2023).\nhttps://uq-cvlab.github.io/Auslan-Daily-Dataset/\nhttps://creativecommons.org/licenses/by/4.0/\n\nCameraX and MediaPipe by Google and contributors. Independent of Google.")
+            .setMessage("Video is processed in memory on this phone. No microphone, analytics or automatic uploads. Only teaching saves local motion examples and labels. Review feedback is separate.\n\nIndividual signs use MM-WLAuslan by Shen et al. (2024). Model under CC BY-NC-SA 4.0.\nhttps://uq-cvlab.github.io/MM-WLAuslan-Dataset/\nhttps://creativecommons.org/licenses/by-nc-sa/4.0/\n\nPhrase and spelling models use adapted Auslan-Daily Communication poses and labels by Shen et al. (2023).\nhttps://uq-cvlab.github.io/Auslan-Daily-Dataset/\nhttps://creativecommons.org/licenses/by/4.0/\n\nLive mode and additional phrase and spelling models use adapted BANZ-FS training clips by Shen et al. (2026), MM-WLAuslan and Auslan-Daily. Private research under CC BY-NC-SA 4.0.\nhttps://xins0909.github.io/BANZ-FS/\n\nCameraX and MediaPipe by Google and contributors. Independent of Google.")
             .setPositiveButton("Close",null).show());
     }
     private void browse(){

@@ -4,7 +4,10 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove"/>
     <uses-feature android:name="android.hardware.camera.any" android:required="true"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
-    <queries><package android:name="com.google.android.apps.translate"/></queries>
+    <queries>
+        <package android:name="com.google.android.apps.translate"/>
+        <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>
+    </queries>
     <application android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/extraction"
         android:label="Sign Aid" android:icon="@drawable/mark"
         android:theme="@style/Pilot" android:usesCleartextTraffic="false" android:largeHeap="false">
@@ -14,6 +17,8 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <activity android:name=".Live" android:exported="false" android:excludeFromRecents="true"
+            android:taskAffinity="au.signaid.pilot.camera"/>
         <activity android:name=".Capture" android:exported="false" android:excludeFromRecents="true"
             android:taskAffinity="au.signaid.pilot.camera"
             android:windowSoftInputMode="adjustResize"/>

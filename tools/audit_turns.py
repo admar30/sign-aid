@@ -23,7 +23,7 @@ def read_model(path,task):
         if magic not in (0x534c5401,0x534c5402) or ctc!=int(task=="spell") or width!=H or (magic==0x534c5402 and ctc):
             raise ValueError("Model header")
         labels=[f.read(int.from_bytes(f.read(2),"big")).decode("ascii") for _ in range(num)]
-        if labels!=(ALPHABET if ctc else vocabulary(task)):
+        if labels!=(ALPHABET if ctc else ["","sign","spell"] if task=="live" else vocabulary(task)):
             raise ValueError("Output vocabulary changed")
         def tensor(*shape):
             raw=f.read(4*int(np.prod(shape)))

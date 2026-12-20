@@ -232,7 +232,7 @@ if __name__=="__main__":
     p.add_argument("task",choices=["phrases","lexicon"])
     p.add_argument("name")
     p.add_argument("--news",action="store_true")
-    p.add_argument("--extra",choices=("aligned","extended"))
+    p.add_argument("--extra",choices=("aligned","extended","live"))
     p.add_argument("--device",default="cpu")
     p.add_argument("--seed",default=312,type=int)
     p.add_argument("--epochs",type=int,default=48)

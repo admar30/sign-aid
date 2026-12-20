@@ -15,11 +15,9 @@ final class Vision implements AutoCloseable {
     private final FaceDetector faces;
     private final HolisticLandmarker body;
     private long previous;
-    static final class Frame {
-        float[] features,connected,sparse;
-        boolean faceVisible;
-        String advice="Frame one face and shoulders";
-        boolean crowded;
+    static final class Frame extends LiveTurns.Frame {
+        float[] sparse,marks;
+        int width,height;
     }
 
     Vision(Context c){
@@ -59,19 +57,18 @@ final class Vision implements AutoCloseable {
                 xy[n++]=p.x()*w;xy[n++]=p.y()*h;
             }
             f.faceVisible=true;
-            boolean hand=false;
+            f.handsPresent=!r.leftHandLandmarks().isEmpty() || !r.rightHandLandmarks().isEmpty();
             f.advice="Bring your hands into view";
             for(int side=0;side<2;side++){
                 List<NormalizedLandmark> points=side==0?r.leftHandLandmarks():r.rightHandLandmarks();
                 if(!points.isEmpty() && points.size()!=21)return f;
-                if(!points.isEmpty())hand=true;
                 for(int i=0;i<21;i++){
                     NormalizedLandmark p=points.isEmpty()?pose.get(15+side):points.get(i);
                     if(!points.isEmpty() && !inside(p))return f;
                     xy[n++]=p.x()*w;xy[n++]=p.y()*h;
                 }
             }
-            if(!hand)return f;
+            if(!f.handsPresent)return f;
             f.features=personal?Pose.sparse(xy):Pose.frame(xy);
             if(supplemental)f.sparse=Pose.sparse(xy);
             if(connected && r.faceLandmarks().size()>334){
@@ -83,6 +80,11 @@ final class Vision implements AutoCloseable {
                     face[k++]=point.y()*h;
                 }
                 f.connected=Connected.frame(xy,face);
+                if(f.connected!=null){
+                    f.width=w;f.height=h;
+                    f.marks=java.util.Arrays.copyOf(xy,xy.length+face.length);
+                    System.arraycopy(face,0,f.marks,xy.length,face.length);
+                }
             }
             if(f.features!=null)f.advice="Ready  ·  One signer in view";
             return f;

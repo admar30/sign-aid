@@ -66,8 +66,9 @@ android {
         applicationId 'au.signaid.pilot'
         minSdk 28
         targetSdk 35
-        versionCode 6
-        versionName '0.6.0-pilot'
+        versionCode 7
+        versionName '0.7.0-pilot'
+        buildConfigField 'String', 'LIVE_MODEL', '"a0cff19dd60e25898ff96f098b541b1fb0c0b296410f411cb0b68dc9a48d6648"'
         buildConfigField 'String', 'PHRASE_MODEL', '"13fe31edf5f031832950e042466d59f0ba41ca91611867783952440afce99b4b"'
         buildConfigField 'String', 'SPELL_MODEL', '"ca21bbc5e99947db64a78bbafb96b2ebf917eb838dbccda80200dddf05119455"'
         buildConfigField 'String', 'SIGN_MODEL', '"6981e2cb460dc62fb1feb3bec500358aaf71179aa3781b8b4968d3713d3ebfc9"'

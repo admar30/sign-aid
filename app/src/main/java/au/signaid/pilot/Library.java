@@ -16,13 +16,21 @@ final class Library {
         try(InputStream s=f.openRead()){return Engine.load(s);}
     }
     private static Catalogue shared;
-    private static final Connected[] connected=new Connected[2];
+    private static final Connected[] connected=new Connected[3];
 
     static synchronized Connected connected(Context c,boolean spelling)throws IOException{
         int id=spelling?1:0;
+        return read(c,id,spelling?"lexicon.bin":"phrases.bin",
+            spelling?BuildConfig.SPELL_MODEL:BuildConfig.PHRASE_MODEL);
+    }
+    static LiveReader reader(Context c)throws IOException{
+        return new LiveReader(live(c),catalogue(c),connected(c,false),connected(c,true));
+    }
+    static synchronized Connected live(Context c)throws IOException{
+        return read(c,2,"live.bin",BuildConfig.LIVE_MODEL);
+    }
+    private static Connected read(Context c,int id,String asset,String expected)throws IOException{
         if(connected[id]!=null)return connected[id];
-        String asset=spelling?"lexicon.bin":"phrases.bin";
-        String expected=spelling?BuildConfig.SPELL_MODEL:BuildConfig.PHRASE_MODEL;
         try(InputStream s=c.getAssets().open(asset)){
             MessageDigest md=MessageDigest.getInstance("SHA-256");
             Connected model=new Connected(new DigestInputStream(s,md),false);

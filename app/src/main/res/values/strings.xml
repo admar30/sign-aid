@@ -10,4 +10,5 @@
     <string name="cancel_countdown">Cancel countdown</string>
     <string name="now">Sign now</string>
     <string name="stop">Stop now  ·  %1$ds</string>
+    <string name="finishing">Finishing…</string>
 </resources>

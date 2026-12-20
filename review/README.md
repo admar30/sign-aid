@@ -29,6 +29,12 @@ python review/server.py report --details
 
 A loopback link works only on this computer. **Do not send localhost links to participants.** For a supervised Android phone connected over an authorised development USB session, run `adb reverse tcp:18765 tcp:18765` on the host. Open the individual invitation URL on that phone. Remove the mapping afterwards with `adb reverse --remove tcp:18765`. Skip USB debugging on participant devices. A facilitator can instead use a project-owned phone and have the participant enter feedback on the review computer.
 
+## Live workflow
+
+From the Sign Aid keyboard in an empty English source field, choose **Sign-to-text → Next**. With consent, allow camera access and sign a short turn. Check the mirrored overlay, move hands out of view, then sign another turn. Try Minimize, type a correction, re-sign and tap **✓ Done**. Tap the message to expand it. Read aloud is optional and uses the phone’s speech engine. Return to review before approval. Repeat from the Sign Aid app for the Share route.
+
+Check that no text leaves for Translate until the signer approves. Try blocking the camera, showing a second person, declining permission, cancelling, switching apps and changing fields. Keep these observations separate from the One sign study. See the [live replay and phone checklist](../dev-docs/live-signing.md).
+
 ## Google Translate compatibility
 
 The pilot hands approved English to the [Google Translate Android app](https://play.google.com/store/apps/details?id=com.google.android.apps.translate). The keyboard uses [Android text insertion](https://developer.android.com/reference/android/view/inputmethod/InputConnection#commitText(java.lang.CharSequence,int)). Sharing uses [Android plain text sharing](https://developer.android.com/training/sharing/send). A successful launch or keyboard callback cannot establish that Translate received and translated the correct phrase.
@@ -39,7 +45,7 @@ The pilot hands approved English to the [Google Translate Android app](https://p
 
 | Build and APK digest | Device and Android version | Translate version and UI language | Keyboard | Share | Cancellation and wrong field | Date and notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| 0.6.0-pilot · [digest](../dist/SignAid-pilot.apk.sha256) | Awaiting device | Unknown | Untested | Untested | Untested on hardware | No live result yet |
+| 0.7.0-pilot · [digest](../dist/SignAid-pilot.apk.sha256) | Awaiting device | Unknown | Untested | Untested | Untested on hardware | No live result yet |
 
 In 0.6, repeat the checks for all inputs, including a corrected missing letter, repeated letters, a declined phrase, a manually selected expression and a sentence containing negation. Confirm that provisional words never appear in Translate before approval. Check that rejecting an optional match adds no text. Selecting one should lead to review and require separate approval. See [connected signing results](../dev-docs/banz-evaluation.md). The feedback form still scores only One sign. Keep the experimental inputs out of participant recruitment.
 

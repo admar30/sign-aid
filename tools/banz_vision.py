@@ -77,7 +77,7 @@ def extract(item):
 
 if __name__=="__main__":
     import sys
-    items=json.loads((BASE/("held.json" if "--test" in sys.argv else "jobs.json")).read_text())
+    items=json.loads((BASE/("live.json" if "--live" in sys.argv else "held.json" if "--test" in sys.argv else "jobs.json")).read_text())
     start_time=time.time()
     with concurrent.futures.ProcessPoolExecutor(max_workers=3,initializer=start) as pool:
         total=0
