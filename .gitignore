@@ -1,0 +1,19 @@
+# Participant data, research inputs and model outputs remain outside Git.
+/data/
+/datasets/
+/recordings/
+/consent/
+/checkpoints/
+/models/
+/runs/
+*.mp4
+*.mov
+*.webm
+*.npz
+*.npy
+*.pt
+*.pth
+*.onnx
+*.tflite
+*.safetensors
+*.zip

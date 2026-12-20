@@ -1,0 +1,4 @@
+schema: gwz.lock/v0
+workspace_id: ws_default
+manifest_schema: gwz.workspace/v0
+members: {}

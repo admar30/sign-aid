@@ -1,0 +1,7 @@
+# Machine-managed by gwz. Hand edits to gwz.conf/ are detected and refused.
+# Structural changes: `gwz repo <add|clone|create|detach|attach|sync>`.
+# Already edited? Revert it, or `gwz init --update --force` to accept this state.
+schema: gwz.workspace/v0
+workspace:
+  id: ws_default
+members: []
