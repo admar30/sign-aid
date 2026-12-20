@@ -1,15 +1,15 @@
 # Sign Aid
 
-**Private research build 0.1.0-pilot · Android 9+ on ARM64 · Release on hold**
+**Private research build 0.2.0-pilot · Android 9+ on ARM64 · Release on hold**
 
-Sign Aid compares one isolated sign at a time with 20 Auslan labels. Review or correct the English, discard it, or add another sign. The app joins your selections in order. It cannot translate continuous signing or infer grammar. After review you can share English with the Google Translate Android app, or use the optional Sign Aid keyboard to insert it there. Google controls the receiving app, supported languages and subsequent translation.
+Sign Aid recognises isolated Auslan signs across 3,215 labels. Review or correct the English, discard it, or add another sign. The app joins your selections in order. It cannot translate continuous signing or infer grammar. After review you can share English with the Google Translate Android app, or use the optional Sign Aid keyboard to insert it there. Google controls the receiving app, supported languages and subsequent translation.
 
-**Evidence so far.** The recogniser suggested the right word on 14 of 40 supported development clips and declined 26. It guessed a word on 16 of 900 additional clips of unlisted signs. There has been no live phone validation or community approval. Treat the results as experimental, especially on unfamiliar signers. [Model, evidence and licence](dev-docs/pilot-results.md)
+**Evidence so far.** The expanded classifier uses 38,541 tracked performances from the front camera. Use the [searchable vocabulary results](dev-docs/vocabulary.html) to see where the system is wrong or silent. Read [the evaluation and licence](dev-docs/expanded-model.md) before any testing. There has been no live phone validation or community approval.
 
 ## Try the private build
 
 1. Use the local [signed APK](dist/SignAid-pilot.apk) and [file digest](dist/SignAid-pilot.apk.sha256) on a supervised test phone. These build outputs are excluded from source control. Check the file and the organiser before installation.
-2. Choose **Start a review**. After agreement and camera permission, frame one adult signer. Tap Start, wait two seconds, sign once and lower hands. The capture stops after four seconds or when you press Stop.
+2. Choose **Start a review** or **Search all 3,215 labels**. The vocabulary search helps plan a test and never supplies the intended answer to the model. After agreement and camera permission, frame one adult signer. Tap Start, wait two seconds, sign once and lower hands. The capture stops after four seconds or when you press Stop.
 3. Record the first suggestion before correcting it. Try **Ten** or **Traffic lights**, then a sign outside the list. Sharing with Google and enabling the keyboard are optional. [Phone checklist](review/README.md#phone-check)
 4. **My own signs** saves three motion examples per shortcut on this device with separate consent. Teach at least two distinct shortcuts. Use **Delete my shortcuts** to remove them. Keep personal attempts out of vocabulary testing.
 
@@ -34,4 +34,4 @@ Open [the local review portal](http://127.0.0.1:18765/) while the server runs. T
 3. [System requirements](dev-docs/system-requirements.md) defines the Android workflow, tests and release criteria.
 4. [Original market analysis](market-analysis.md) compares existing products.
 
-Use `gwz status` at the workspace root. Keep participant records, recordings, source datasets, credentials and experimental checkpoints outside version control. The included motion asset is an adaptation under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Keep use noncommercial.
+Use `gwz status` at the workspace root. Keep participant records, recordings, source datasets, credentials and experimental checkpoints outside version control. The included classifier and historical baseline are adaptations under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Keep use noncommercial.

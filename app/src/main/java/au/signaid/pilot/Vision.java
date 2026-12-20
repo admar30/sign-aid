@@ -29,7 +29,7 @@ final class Vision implements AutoCloseable {
                 .setRunningMode(RunningMode.VIDEO).build());
         }catch(RuntimeException|LinkageError ex){faces.close();throw ex;}
     }
-    Frame scan(ImageProxy proxy){
+    Frame scan(ImageProxy proxy,boolean personal){
         Bitmap bitmap=proxy.toBitmap();
         int angle=proxy.getImageInfo().getRotationDegrees();
         if(angle!=0){
@@ -50,7 +50,7 @@ final class Vision implements AutoCloseable {
             List<NormalizedLandmark> pose=r.poseLandmarks();
             if(pose.size()<17 || r.faceLandmarks().isEmpty())return f;
             int w=bitmap.getWidth(),h=bitmap.getHeight();
-            float[] xy=new float[50];
+            float[] xy=new float[Pose.POINTS];
             int n=0;
             for(int i:new int[]{0,11,12,13,14,15,16}){
                 NormalizedLandmark p=pose.get(i);
@@ -63,14 +63,14 @@ final class Vision implements AutoCloseable {
                 List<NormalizedLandmark> points=side==0?r.leftHandLandmarks():r.rightHandLandmarks();
                 if(!points.isEmpty() && points.size()!=21)return f;
                 if(!points.isEmpty())hand=true;
-                for(int i:Engine.HAND){
+                for(int i=0;i<21;i++){
                     NormalizedLandmark p=points.isEmpty()?pose.get(15+side):points.get(i);
                     if(!points.isEmpty() && !inside(p))return f;
                     xy[n++]=p.x()*w;xy[n++]=p.y()*h;
                 }
             }
             if(!hand)return f;
-            f.features=Engine.frame(xy);
+            f.features=personal?Pose.sparse(xy):Pose.frame(xy);
             if(f.features!=null)f.advice="Ready  ·  One signer in view";
             return f;
         }finally{image.close();}

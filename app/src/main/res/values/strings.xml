@@ -1,4 +1,8 @@
 <resources>
+    <plurals name="matches">
+        <item quantity="one">%1$d match · Tap to start a review</item>
+        <item quantity="other">%1$d matches · Tap to start a review</item>
+    </plurals>
     <string name="start">Start · 2 second countdown</string>
     <string name="signing">Signing  ·  Lower hands when done</string>
     <string name="ready">Get ready  ·  %1$d</string>

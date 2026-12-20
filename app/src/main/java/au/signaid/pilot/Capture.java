@@ -23,6 +23,7 @@ public final class Capture extends ComponentActivity {
     private ProcessCameraProvider provider;
     private Vision vision; // worker thread only
     private Engine engine;
+    private Catalogue catalogue;
     private long session;
     private boolean personal, teaching, awaitingPermission, granted, front=true, approved;
     private String label="", prefix="";
@@ -40,15 +41,28 @@ public final class Capture extends ComponentActivity {
         teaching=session==0 && getIntent().getBooleanExtra("teach",false);
         personal=session==0 && getIntent().getBooleanExtra("personal",false);
         if(state!=null || (session!=0 && !Pass.shared.capturing(session,now()))){finish();return;}
-        try{engine=Library.read(this,personal);}
-        catch(IOException ex){Ui.note(this,"Vocabulary unavailable. No capture started.");finish();return;}
-        if(teaching)edit("");
-        else consent();
+        if(personal){
+            try{engine=Library.personal(this);}
+            catch(IOException ex){Ui.note(this,"Shortcuts unavailable.");finish();return;}
+            if(teaching)edit("");
+            else consent();
+        }else{
+            screen("Loading vocabulary…");
+            int g=generation;
+            worker.execute(()->{
+                try{
+                    Catalogue ready=Library.catalogue(getApplicationContext());
+                    ui.post(()->{if(g==generation && !isFinishing()){catalogue=ready;consent();}});
+                }catch(IOException ex){
+                    ui.post(()->{if(g==generation){Ui.note(this,"Vocabulary unavailable. No capture started.");finish();}});
+                }
+            });
+        }
     }
     private static long now(){return SystemClock.elapsedRealtime();}
     private LinearLayout screen(String title){
         LinearLayout p=Ui.page(this);
-        Ui.tag(p,teaching?"TEACH    /    ON THIS PHONE":personal?"PERSONAL    /    SHORTCUTS":"PILOT    /    LIMITED PHRASE RECOGNITION");
+        Ui.tag(p,teaching?"TEACH    /    ON THIS PHONE":personal?"PERSONAL    /    SHORTCUTS":"PILOT    /    ISOLATED SIGNS");
         Ui.title(p,title);
         return p;
     }
@@ -60,12 +74,12 @@ public final class Capture extends ComponentActivity {
             Ui.body(p,"Three motion examples and this label will be saved here until you delete them or uninstall. Saving replaces the same label. Use only your own signing.");
         }else{
             Ui.body(p,"Suggestions may be inaccurate. Only use for low-risk tests. Check every word before sending. Google may store or process shared English.");
-            Ui.body(Ui.card(p,Ui.WHITE),String.join("  ·  ",engine.words.keySet()));
+            if(personal)Ui.body(Ui.card(p,Ui.WHITE),String.join("  ·  ",engine.words.keySet()));
+            else Ui.body(Ui.card(p,Ui.WHITE),"3,215 sign labels. Try one sign at a time. The English label may have several meanings. Check the wording before sharing.");
             if(session!=0)try{
-                Engine own=Library.read(this,true);
+                Engine own=Library.personal(this);
                 if(own.words.size()>=2)Ui.other(p,personal?"Switch to pilot vocabulary":"Use my own shortcuts",()->{
-                    try{engine=Library.read(this,!personal);personal=!personal;consent();}
-                    catch(IOException ex){Ui.note(this,"Vocabulary unavailable.");}
+                    engine=own;personal=!personal;consent();
                 });
             }catch(IOException ignored){}
         }
@@ -134,7 +148,7 @@ public final class Capture extends ComponentActivity {
         try{
             if(g!=generation)return;
             if(vision==null)vision=new Vision(getApplicationContext());
-            Vision.Frame f=vision.scan(img);
+            Vision.Frame f=vision.scan(img,personal);
             ui.post(()->{
                 if(g!=generation || isFinishing())return;
                 if(!armed){
@@ -170,7 +184,7 @@ public final class Capture extends ComponentActivity {
         long elapsed=now()-begin;
         float[] sample=elapsed<400 || frames.size()<6 || (last-begin<300) || elapsed>4800
             || (timed && last>begin+3800 && frames.size()>1 && raised(frames.get(frames.size()-1)))
-            ?null:Engine.sequence(frames);
+            ?null:personal?Engine.sequence(frames):Pose.sequence(frames);
         release();
         if(sample==null){fail("I couldn’t read that. Try again or type. Sign once, then lower your hands.");return;}
         if(teaching){
@@ -191,12 +205,27 @@ public final class Capture extends ComponentActivity {
             }
             return;
         }
-        Engine.Guess guess=engine.predict(sample);
-        if(!guess.accepted()){fail("I couldn’t read that. Try again or type.");return;}
-        review(prefix.isEmpty()?guess.word:prefix+" "+guess.word,true);
+        int g=generation;
+        LinearLayout p=screen("Checking the sign…");
+        Ui.other(p,"Discard and close",this::finish);
+        worker.execute(()->{
+            String word;
+            if(personal){
+                Engine.Guess guess=engine.predict(sample);
+                word=guess.accepted()?guess.word:null;
+            }else{
+                Catalogue.Result result=catalogue.rank(catalogue.scores(sample));
+                word=result.accepted?catalogue.labels[result.rank[0]]:null;
+            }
+            ui.post(()->{
+                if(g!=generation || isFinishing())return;
+                if(word==null){fail("I couldn’t read that. Try again or type.");return;}
+                review(prefix.isEmpty()?word:prefix+" "+word,true);
+            });
+        });
     }
     private boolean raised(float[] f){
-        return f[1]<.78 || f[Engine.SIDE+1]<.78;
+        return f[1]<.78 || f[(personal?Engine.SIDE:Pose.SIDE)+1]<.78;
     }
     private void fail(String message){
         release();

@@ -98,18 +98,26 @@ class PortalTest(unittest.TestCase):
         self.assertEqual(self.db.execute("SELECT count(*) FROM signups").fetchone()[0],0)
 
     def test_vocab_matches_apk_model(self):
-        import struct
-        import io
-        path = Path(__file__).parents[1]/"app/src/main/assets/auslan.said"
-        with path.open("rb") as f:
-            version, count = struct.unpack(">II", f.read(8))
-            self.assertEqual(version,0x53414903)
-            labels = []
-            for _ in range(count):
-                length = struct.unpack(">H", f.read(2))[0]
-                labels.append(f.read(length).decode())
-                f.seek(struct.unpack(">I", f.read(4))[0]*12*42*2,io.SEEK_CUR)
-        self.assertEqual(sorted(labels), VOCAB)
+        self.assertEqual(len(set(VOCAB)),3215)
+        self.assertIn("Auslan",VOCAB)
+        self.assertIn("Bedframe",VOCAB)
+        self.assertIn("Animal",VOCAB)
+        current = json.loads(self.call("/check",{},self.token)[1])["choices"]
+        self.assertEqual(current["intended"][:-2],VOCAB)
+        self.assertEqual(current["shown"][1:],VOCAB)
+        self.assertEqual(self.call("/trial", self.row | dict(intended="Animal",shown="Animal"),self.token)[0],200)
+
+    def test_submits_real_qualifiers_and_refuses_invented_labels(self):
+        for label in ("Station (railway)", "Turn on (start)", "Doorbell (flashing light)"):
+            trial = self.row | dict(intended=label,shown=label)
+            self.assertEqual(self.call("/trial",trial,self.token)[0],200)
+        self.assertEqual(report(self.db,self.build)["exact"],3)
+        self.assertEqual(self.call("/trial",self.row | dict(shown="Invented label"),self.token)[0],400)
+
+    def test_feedback_excluded_from_new_build_totals(self):
+        self.assertEqual(self.call("/trial",self.row,self.token)[0],200)
+        self.assertEqual(report(self.db,"different-build")["reviewers"],0)
+        self.assertEqual(report(self.db,"different-build")["supported"],0)
 
 
 if __name__ == "__main__":

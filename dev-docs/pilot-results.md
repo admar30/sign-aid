@@ -1,4 +1,6 @@
-# Sign Aid pilot results and model notice
+# Sign Aid 0.1 baseline and model notice
+
+This page records the original experiment. The 20-label model is retained as `tools/baseline.said` for the direct comparison with the [expanded recogniser](expanded-model.md). It is no longer packaged in the APK.
 
 20 December 2026 · 0.1.0-pilot · Internal noncommercial evaluation · **Hold public release**
 

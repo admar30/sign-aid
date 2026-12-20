@@ -6,7 +6,7 @@ Version 0.1 | 20 December 2026 | Proposed Android research pilot
 
 ## Purpose and scope
 
-**Implementation status** · The [private pilot](pilot-results.md) tests isolated signs, includes a standalone review route and offers optional personal examples. The release tests and native Google objective remain open.
+**Implementation status** · The [expanded private pilot](expanded-model.md) tests 3,215 isolated sign labels, includes a standalone review route and offers optional personal examples. The release tests, community-approved phrase meanings and native Google objective remain open.
 
 An Auslan signer and a person who cannot sign should be able to exchange a short everyday request using a phone with Google Translate open. Either person can hold the phone. The signer must be able to review the English meaning before it leaves Sign Aid.
 

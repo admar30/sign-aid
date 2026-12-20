@@ -84,6 +84,10 @@ shown.onchange = () => {
 hook('trial', async data => {
   await request('/trial', {...data, build}, token);
   for (const option of judgement.options) option.disabled = false;
+  for (const id of ['find-intended','find-shown']) {
+    by(id).value = '';
+    by(id).dispatchEvent(new Event('input'));
+  }
   return 'Attempt saved. Thank you. You can report another attempt above.';
 });
 for (const id of ['leave', 'withdraw']) by(id).onclick = async () => {
@@ -112,8 +116,20 @@ async function start() {
     by('download-button').textContent = 'Download pilot · ' + (info.size/1e6).toFixed(1) + ' MB';
     for (const [key, items] of Object.entries(info.choices)) {
       const select = trial.elements[key];
-      select.add(new Option('Choose one', '', true, true));
-      for (const item of items) select.add(new Option(item, item));
+      const search = by('find-' + key);
+      function fill() {
+        const query = search ? search.value.trim().toLowerCase() : '';
+        const fixed = ['No match','Unlisted sign','No signing'];
+        const matches = items.filter(item => !fixed.includes(item) && item.toLowerCase().includes(query));
+        const result = items.filter(item => fixed.includes(item)).concat(matches);
+        const options = document.createDocumentFragment();
+        options.append(new Option(matches.length || !search ? 'Choose one' : 'No label found', '', true, true));
+        for (const item of result) options.append(new Option(item, item));
+        select.replaceChildren(options);
+        if (select === shown) shown.onchange();
+      }
+      fill();
+      if (search) search.addEventListener('input', fill);
     }
     by('review').hidden = false;
   } catch (err) {

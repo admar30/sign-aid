@@ -48,16 +48,59 @@ public class PilotTest {
         assertFalse(e.predict(sample(-1.7f)).accepted());
     }
     @Test public void modelFileIsPinnedAndReadable()throws Exception{
-        byte[] bytes=java.nio.file.Files.readAllBytes(new File("src/main/assets/auslan.said").toPath());
+        byte[] bytes=java.nio.file.Files.readAllBytes(new File("src/main/assets/catalogue.san").toPath());
         byte[] sum=MessageDigest.getInstance("SHA-256").digest(bytes);
         assertEquals(BuildConfig.SIGN_MODEL,java.util.HexFormat.of().formatHex(sum));
-        Engine e=Engine.load(new ByteArrayInputStream(bytes));
-        assertEquals(20,e.words.size());
-        assertTrue(e.words.containsKey("Auslan"));
-        for(List<float[]> v:e.words.values())assertEquals(10,v.size());
-        assertThrows(IOException.class,()->Engine.load(new ByteArrayInputStream(bytes,0,bytes.length-1)));
+        Catalogue e=new Catalogue(new ByteArrayInputStream(bytes));
+        assertEquals(3215,new HashSet<>(Arrays.asList(e.labels)).size());
+        assertTrue(Arrays.asList(e.labels).containsAll(Arrays.asList("Auslan","Animal","Bedframe")));
+        assertThrows(IOException.class,()->new Catalogue(new ByteArrayInputStream(bytes,0,bytes.length-1)));
         bytes[0]^=1;
-        assertThrows(IOException.class,()->Engine.load(new ByteArrayInputStream(bytes)));
+        assertThrows(IOException.class,()->new Catalogue(new ByteArrayInputStream(bytes)));
+    }
+    private static Catalogue model()throws Exception{
+        try(InputStream f=new FileInputStream("src/main/assets/catalogue.san")){return new Catalogue(f);}
+    }
+    @Test public void rejectsEmptyAmbiguousAndLowConfidence()throws Exception{
+        Catalogue c=model();
+        assertFalse(c.rank(c.scores(null)).accepted);
+        assertFalse(c.rank(c.scores(new float[Pose.SIZE])).accepted);
+        assertFalse(c.rank(new float[]{.92f,.91f,.45f}).accepted);
+        assertFalse(c.rank(new float[]{.20f,.01f,.02f}).accepted);
+        Catalogue.Result r=c.rank(new float[]{.31f,.98f,.18f,.21f});
+        assertTrue(r.accepted);
+        assertArrayEquals(new int[]{1,0,3},r.rank);
+    }
+    @Test public void handednessIsSymmetric()throws Exception{
+        float[] seq=new float[Pose.SIZE];
+        for(int i=0;i<seq.length;i++)seq[i]=(float)Math.sin(i*.1);
+        Catalogue c=model();
+        assertArrayEquals(seq,Pose.mirror(Pose.mirror(seq)),0);
+        assertArrayEquals(c.scores(seq),c.scores(Pose.mirror(seq)),.00001f);
+    }
+    @Test public void stillLowHandsAndMissingTrackingAreRejected(){
+        float[] f=new float[Pose.D];
+        f[1]=f[65]=1.3f;
+        f[56]=1;
+        assertNull(Pose.sequence(Collections.nCopies(15,f)));
+        List<float[]> moving=new ArrayList<>();
+        for(int i=0;i<12;i++){float[] point=f.clone();point[0]=i*.025f;moving.add(point);}
+        assertEquals(Pose.SIZE,Pose.sequence(moving).length);
+        assertNull(Pose.sequence(Collections.nCopies(16,new float[Pose.D])));
+        assertNull(Pose.frame(new float[Pose.POINTS]));
+    }
+    @Test public void personalRecordingsKeepTheirOriginalPointOrder(){
+        float[] raw=new float[Pose.POINTS];
+        for(int i=0;i<raw.length;i++)raw[i]=i;
+        raw[2]=100;
+        float[] sparse=new float[50];
+        System.arraycopy(raw,0,sparse,0,14);
+        int n=14;
+        for(int offset:new int[]{14,56})for(int idx:new int[]{0,4,5,8,9,12,16,17,20}){
+            sparse[n++]=raw[offset+idx*2];
+            sparse[n++]=raw[offset+idx*2+1];
+        }
+        assertArrayEquals(Engine.frame(sparse),Pose.sparse(raw),0);
     }
     @Test public void approvalIsSingleUse(){
         Pass p=new Pass();

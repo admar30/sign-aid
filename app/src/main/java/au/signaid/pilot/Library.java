@@ -10,24 +10,27 @@ import java.util.*;
 final class Library {
     private static AtomicFile file(Context c) { return new AtomicFile(new File(c.getNoBackupFilesDir(),"personal-v3.bin")); }
 
-    static Engine read(Context c,boolean personal)throws IOException {
-        if(personal){
-            AtomicFile f=file(c);
-            if(!f.getBaseFile().exists())return new Engine();
-            try(InputStream s=f.openRead()){return Engine.load(s);}
-        }
-        try(InputStream s=c.getAssets().open("auslan.said")){
+    static Engine personal(Context c)throws IOException {
+        AtomicFile f=file(c);
+        if(!f.getBaseFile().exists())return new Engine();
+        try(InputStream s=f.openRead()){return Engine.load(s);}
+    }
+    private static Catalogue shared;
+    static synchronized Catalogue catalogue(Context c)throws IOException {
+        if(shared!=null)return shared;
+        try(InputStream s=c.getAssets().open("catalogue.san")){
             MessageDigest md=MessageDigest.getInstance("SHA-256");
-            Engine e=Engine.load(new DigestInputStream(s,md));
+            Catalogue e=new Catalogue(new DigestInputStream(s,md));
             StringBuilder h=new StringBuilder();
             for(byte b:md.digest())h.append(String.format(Locale.ROOT,"%02x",b&255));
-            if(e.words.size()!=20 || !h.toString().equals(BuildConfig.SIGN_MODEL))throw new IOException("Unverified model");
+            if(e.labels.length!=3215 || !h.toString().equals(BuildConfig.SIGN_MODEL))throw new IOException("Unverified model");
+            shared=e;
             return e;
         }catch(NoSuchAlgorithmException ex){throw new IOException(ex);}
     }
     static synchronized void teach(Context c,String word,List<float[]> examples)throws IOException {
         if(examples.size()!=3) throw new IOException("Three examples needed");
-        Engine e=read(c,true);
+        Engine e=personal(c);
         if(e.words.size()>=20 && !e.words.containsKey(word))throw new IOException("Full");
         e.words.remove(word);
         for(float[] f:examples)e.add(word,f);

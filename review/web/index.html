@@ -30,7 +30,7 @@
 <div class="key">Edit wording</div><div class="key light">Try again</div></div>
 <div class="note">Your call <span aria-hidden="true">✓</span></div>
 </div></section>
-<section class="steps"><div><span>01</span><h2>Try two signs</h2><p>Choose one of the 20 listed signs. Then try one outside the list. The app often misses signs and may guess incorrectly.</p></div>
+<section class="steps"><div><span>01</span><h2>Try two signs</h2><p>Search 3,215 labels and try one listed sign. Then try one outside the list. The app can miss signs and may guess incorrectly.</p></div>
 <div><span>02</span><h2>Check the first result</h2><p>Record the first suggestion, even when it’s wrong. “No match” is useful feedback too. Tell us about regional differences.</p></div>
 <div><span>03</span><h2>Decide what to share</h2><p>Video stays on your phone. You can try sharing English with Google Translate or skip that step entirely.</p></div></section>
 <section class="panel split" id="join"><div><div class="eyebrow">Join the pilot</div><h2>Interested in testing?</h2>
@@ -42,7 +42,7 @@
 <button>Request an invitation</button><p class="status" role="status"></p></form></section>
 </div>
 <div id="review" hidden>
-<div class="eyebrow">Invitation only &nbsp; / &nbsp; Pilot 0.1.0</div>
+<div class="eyebrow">Invitation only &nbsp; / &nbsp; Pilot 0.2.0</div>
 <h1>Check a <em>suggestion.</em></h1>
 <p class="lead">Use one sign at a time. This early build makes mistakes. Please avoid private information, urgent situations and decisions that need an interpreter.</p>
 <section class="panel">
@@ -57,8 +57,10 @@
 <section class="panel" id="feedback"><h2>2. Report one attempt</h2>
 <p>Use the pilot vocabulary, with no personal shortcuts. Report the first result before editing. Try one listed sign and one unlisted sign in separate attempts.</p>
 <form id="trial"><div class="grid">
-<label>What did you sign?<select required name="intended"></select></label>
-<label>What appeared first?<select required name="shown"></select></label>
+<div><label>Find the sign you tried<input type="search" id="find-intended" placeholder="Search 3,215 labels" autocomplete="off"></label>
+<label>What did you sign?<select required name="intended"></select></label></div>
+<div><label>Find the suggested label<input type="search" id="find-shown" placeholder="Search the English label" autocomplete="off"></label>
+<label>What appeared first?<select required name="shown"></select></label></div>
 <label>Did it convey the meaning?<select required name="judgement"></select></label>
 <label>Which camera?<select required name="camera"></select></label>
 <label>Google Translate check<select required name="handoff"></select></label>

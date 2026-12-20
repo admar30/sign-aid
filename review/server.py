@@ -7,19 +7,35 @@ import json
 import re
 import secrets
 import sqlite3
+import struct
 import threading
 import time
 import urllib.parse
+import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "review" / "web"
 DAY = 86400
-VOCAB = sorted(["Whale", "Turn on", "Doorbell", "Forget", "Traffic lights", "Railway station",
-                "Orange", "Orange juice", "Beautiful", "Dining room", "Ten", "Tap and pay",
-                "Flour", "Fountain", "Teaching", "Binoculars", "Auslan", "Fingerspelling", "Repair",
-                "Interpretation"])
+MODEL = ROOT/"app/src/main/assets/catalogue.san"
+
+
+def vocabulary(source):
+    with source.open("rb") as f:
+        version, count, _, _, _, _ = struct.unpack(">4i2f", f.read(24))
+        if version != 0x53414e01 or count != 3215:
+            raise ValueError("Unexpected classifier or vocabulary size")
+        items = []
+        for _ in range(count):
+            length = struct.unpack(">H", f.read(2))[0]
+            items.append(f.read(length).decode("ascii"))
+        if len(set(word.lower() for word in items)) != count:
+            raise ValueError("Ambiguous vocabulary")
+        return sorted(items)
+
+
+VOCAB = vocabulary(MODEL)
 OTHER = ["Unlisted sign", "No signing"]
 NONE = "No match"
 CHOICES = {"intended": VOCAB + OTHER, "shown": [NONE] + VOCAB,
@@ -246,6 +262,9 @@ def main():
             return
         if not args.apk.is_file():
             p.error("Build the pilot first and copy it to dist/SignAid-pilot.apk")
+        with zipfile.ZipFile(args.apk) as package:
+            if package.read("assets/catalogue.san") != MODEL.read_bytes():
+                p.error("Model mismatch. Rebuild the APK for this portal.")
         apk = args.apk.read_bytes()
         build = hashlib.sha256(apk).hexdigest()
         if args.command == "serve":

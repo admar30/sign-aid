@@ -6,7 +6,7 @@ Use after the organiser and Deaf Auslan lead have checked the material. Include 
 
 **Do you use Auslan? Help us test an early Android app.**
 
-Sign Aid tries to recognise 20 individual signs through a phone camera and suggest an English word or short label. It often misses signs and can get the meaning wrong. We’d like your help finding out where it struggles, including with regional differences.
+Sign Aid uses a phone camera to recognise individual signs and suggest an English label. It was trained on 3,215 labels. It can miss signs and get the meaning wrong. We’d like your help finding out where it struggles, including with regional differences.
 
 The test takes about ten minutes. Try one listed sign and one outside the list. Tell us what appeared and what you would change. No video is uploaded. Sending English to Google Translate is optional.
 
@@ -18,7 +18,7 @@ We’re inviting Auslan users aged 18 and over. The pilot runs on 64-bit ARM pho
 
 Hello,
 
-I’m looking for Deaf Auslan users who would be interested in reviewing Sign Aid, an early noncommercial Android prototype. It tries to recognise 20 isolated signs. Many attempts return no match. We want to understand those misses and any wrong or misleading suggestions before considering a release.
+I’m looking for Deaf Auslan users who would be interested in reviewing Sign Aid, an early noncommercial Android prototype. It checks one sign at a time against 3,215 labels. We want to understand missed signs and any wrong or misleading suggestions before considering a release.
 
 Would you be open to discussing whether the invitation and test are useful and accessible for your community? I’d like to agree on how to support reviewers, including Auslan access and compensation, before circulating anything. No endorsement is expected.
 

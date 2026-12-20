@@ -1,6 +1,6 @@
 # Private review kit
 
-**Keep the pilot private.** The app misses most supported development examples. A reviewer can help identify wrong meanings, confusing wording and usability problems. Nobody has reviewed a live phone session yet. [Model evidence and limitations](../dev-docs/pilot-results.md)
+**Keep the pilot private.** Review the [per-label results](../dev-docs/vocabulary.html) before choosing examples. The [expanded model](../dev-docs/expanded-model.md) still makes mistakes and has no live phone validation. Do not recruit until the organiser and Deaf Auslan lead have reviewed the evidence and phone checks.
 
 ## Run locally
 

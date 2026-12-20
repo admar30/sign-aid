@@ -25,17 +25,13 @@ public final class Home extends Activity {
         Ui.add(page,logo,0).getLayoutParams().height=Ui.dp(this,54);
         Ui.tag(page,"SIGN AID    /    PRIVATE PILOT");
         Ui.title(page,"Try one sign at a time");
-        Ui.body(page,"Test 20 isolated Auslan signs. You decide what the English should say. Suggestions can be wrong or missing.");
+        Ui.body(page,"Explore 3,215 isolated Auslan sign labels. Check the meaning before sharing. The app can miss signs or suggest the wrong words.");
         LinearLayout first=Ui.card(page,Ui.MINT);
         Ui.tag(first,"01    CAMERA REVIEW");
         Ui.text(first,"Try a sign",24,Ui.INK,true,8);
         Ui.body(first,"No keyboard setup needed. Try a listed sign, then one outside the list. Record the first suggestion on your invitation page.");
         Ui.primary(first,"Start a review",()->launch(false,false));
-        try{
-            List<String> words=new ArrayList<>(Library.read(this,false).words.keySet());
-            Collections.sort(words);
-            Ui.body(first,String.join("   ·   ",words));
-        }catch(IOException ex){Ui.body(first,"Pilot model unavailable. Reinstall from your invitation.");}
+        Ui.other(first,"Search all 3,215 labels",this::browse);
         LinearLayout google=Ui.card(page,Ui.WHITE);
         Ui.tag(google,"02    GOOGLE TRANSLATE");
         Ui.text(google,"Send only what you approve",21,Ui.INK,true,8);
@@ -51,7 +47,7 @@ public final class Home extends Activity {
         Ui.text(local,"My own signs",21,Ui.INK,true,8);
         Ui.body(local,"Teach your own shortcuts with three examples each. Use at least two different labels. These stay separate from pilot results.");
         try{
-            Engine e=Library.read(this,true);
+            Engine e=Library.personal(this);
             Ui.body(local,e.words.size()+" of 20 saved"+(e.words.isEmpty()?"":"  ·  "+String.join("  ·  ",e.words.keySet())));
             if(e.words.size()>=2)Ui.primary(local,"Try my own signs",()->launch(false,true));
             Ui.other(local,"Teach or replace a shortcut",()->launch(true,true));
@@ -61,8 +57,52 @@ public final class Home extends Activity {
             .setPositiveButton("Delete all",(d,w)->{Library.clear(this);recreate();}).setNegativeButton("Keep",null).show());
         Ui.body(page,"Independent research pilot  ·  "+BuildConfig.VERSION_NAME+"\nFor low-risk testing only. Keep using a qualified interpreter when needed.");
         Ui.other(page,"Data and credits",()->new AlertDialog.Builder(this).setTitle("How this works")
-            .setMessage("Video is processed in memory on this phone. No microphone, analytics or automatic uploads. Only teaching saves local motion examples and labels. Review feedback is separate.\n\nThe experimental model adapts 200 MM-WLAuslan motion samples by Shen et al. (2024), using reduced landmarks and temporal resampling. Model under CC BY-NC-SA 4.0.\nhttps://uq-cvlab.github.io/MM-WLAuslan-Dataset/\nhttps://creativecommons.org/licenses/by-nc-sa/4.0/\n\nCameraX and MediaPipe by Google and contributors. Independent of Google.")
+            .setMessage("Video is processed in memory on this phone. No microphone, analytics or automatic uploads. Only teaching saves local motion examples and labels. Review feedback is separate.\n\nThe experimental model learns from MM-WLAuslan motion samples by Shen et al. (2024), using a temporal classifier trained on reduced landmarks. Model under CC BY-NC-SA 4.0.\nhttps://uq-cvlab.github.io/MM-WLAuslan-Dataset/\nhttps://creativecommons.org/licenses/by-nc-sa/4.0/\n\nCameraX and MediaPipe by Google and contributors. Independent of Google.")
             .setPositiveButton("Close",null).show());
+    }
+    private void browse(){
+        LinearLayout p=Ui.stack(this);
+        Ui.pad(p,18,10);
+        Ui.body(p,"English labels may have several meanings. Search by any part of a label. Selecting a label only opens the camera.");
+        EditText input=Ui.add(p,new EditText(this),10);
+        input.setHint("Search for a sign");
+        input.setSingleLine(true);
+        input.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+        TextView status=Ui.text(p,"Loading…",14,Ui.GRAY,false,6);
+        ListView list=Ui.add(p,new ListView(this),6);
+        list.getLayoutParams().height=getResources().getDisplayMetrics().heightPixels/3;
+        AlertDialog alert=new AlertDialog.Builder(this).setTitle("Find a sign").setView(p)
+                .setNegativeButton("Close",null).show();
+        ArrayAdapter<String> results=new ArrayAdapter<>(this,android.R.layout.simple_list_item_1);
+        list.setAdapter(results);
+        list.setOnItemClickListener((parent,view,pos,id)->{alert.dismiss();launch(false,false);});
+        // Search is a reference only. No intended sign is passed to the classifier.
+        new Thread(()->{
+            try{
+                String[] words=Library.catalogue(getApplicationContext()).labels.clone();
+                Arrays.sort(words,String.CASE_INSENSITIVE_ORDER);
+                runOnUiThread(()->{
+                    if(!alert.isShowing())return;
+                    Runnable update=()->{
+                        String query=input.getText().toString().trim().toLowerCase(Locale.ROOT);
+                        results.setNotifyOnChange(false);
+                        results.clear();
+                        for(String word:words)if(word.toLowerCase(Locale.ROOT).contains(query))results.add(word);
+                        results.notifyDataSetChanged();
+                        status.setText(getResources().getQuantityString(R.plurals.matches,results.getCount(),results.getCount()));
+                        list.setSelection(0);
+                    };
+                    input.addTextChangedListener(new android.text.TextWatcher(){
+                        public void beforeTextChanged(CharSequence s,int start,int count,int after){}
+                        public void onTextChanged(CharSequence s,int start,int before,int count){}
+                        public void afterTextChanged(android.text.Editable e){update.run();}
+                    });
+                    update.run();
+                });
+            }catch(IOException ex){
+                runOnUiThread(()->{alert.dismiss();Ui.note(this,"The pilot vocabulary could not be verified.");});
+            }
+        },"catalogue-reader").start();
     }
     private void launch(boolean teach,boolean personal) {
         startActivity(new Intent(this,Capture.class).putExtra("teach",teach).putExtra("personal",personal));

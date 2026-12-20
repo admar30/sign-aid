@@ -6,7 +6,7 @@
 
 ## What was checked
 
-The [pilot experiment](pilot-results.md) subsequently used part of the MM-WLAuslan camera 3 pose archive and training labels. The annotation audit below records the earlier feasibility stage.
+After the [initial experiment](pilot-results.md), the [expanded model](expanded-model.md) used the full MM-WLAuslan camera 3 training partition. The annotation audit below records the earlier feasibility stage.
 
 I followed the research teams' links to the [Auslan-Daily archive](https://drive.google.com/drive/folders/17E5wgq1ig7-WynNskG-8tTMoOnGlVh4V?usp=sharing) and [MM-WLAuslan archive](https://drive.google.com/drive/folders/1EQ1Nh3lidEcu1QLFw0IjRN7YqEq1N48q?usp=sharing). I read the [translation task instructions](https://drive.google.com/file/d/1rEDLVpQP1AWuabs0q7glBD6jbRmKkFsV/view?usp=drivesdk) and analysed the full tabular extract of both Auslan-Daily translation workbooks. The archive listings showed downloadable files for pose, video and labels. No videos were downloaded or decoded. The figures below measure annotation coverage. They do not establish that every clip is present, correctly aligned or correctly translated.
 
